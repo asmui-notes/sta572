@@ -442,6 +442,7 @@ $$DW = \frac{\sum_{t=2}^{n}(\varepsilon_t - \varepsilon_{t-1})^2}{\sum_{t=1}^{n}
 
 - **Decision:** If the $p$-value from the Durbin-Watson test is less than 0.05, serial correlation is present.
 - **Remedy:** Include a lag of the dependent variable ($y_{t-1}$) or a lag of an independent variable. Usually, lag 1 is sufficient to resolve the problem.
+
 ### Multicollinearity
 
 **Multicollinearity** occurs when two or more independent variables are linearly related to each other.
