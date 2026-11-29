@@ -576,6 +576,14 @@ $$
 
 where $J$ is chosen to be small enough to preserve degrees of freedom but large enough that $\varepsilon_t$ is white noise.
 
+**How `adf.test()` chooses $J$ in R.** The `adf.test()` function from the `tseries` package sets the number of lagged differences automatically:
+
+$$
+J = \text{trunc}\!\left[(n-1)^{1/3}\right]
+$$
+
+where $n$ is the number of observations. The default can be changed with the `k` argument, for example `adf.test(x, k = 2)`. For the Malaysia CPI series, $n = 63$, so $J = \text{trunc}(62^{1/3}) = 3$, which is the `Lag order` reported in the test output below.
+
 #### ADF Test: CPI Malaysia
 
 ```{r}

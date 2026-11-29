@@ -1010,6 +1010,11 @@ y_t - y_{t-1} = \phi_0 + (\phi_1 - 1)\,y_{t-1} + \varepsilon_t \tag{15}
 \Delta y_t = \phi_0 + \beta t + \delta\,y_{t-1} + \sum_{j=1}^{J} \delta_j\,\Delta y_{t-j} + \varepsilon_t \tag{18}
 \]</span></p>
 <p>where <span class="math inline">\(J\)</span> is chosen to be small enough to preserve degrees of freedom but large enough that <span class="math inline">\(\varepsilon_t\)</span> is white noise.</p>
+<p><strong>How <code>adf.test()</code> chooses <span class="math inline">\(J\)</span> in R.</strong> The <code>adf.test()</code> function from the <code>tseries</code> package sets the number of lagged differences automatically:</p>
+<p><span class="math display">\[
+J = \text{trunc}\!\left[(n-1)^{1/3}\right]
+\]</span></p>
+<p>where <span class="math inline">\(n\)</span> is the number of observations. The default can be changed with the <code>k</code> argument, for example <code>adf.test(x, k = 2)</code>. For the Malaysia CPI series, <span class="math inline">\(n = 63\)</span>, so <span class="math inline">\(J = \text{trunc}(62^{1/3}) = 3\)</span>, which is the <code>Lag order</code> reported in the test output below.</p>
 </section>
 <section id="adf-test-cpi-malaysia" class="level4">
 <h4 class="anchored" data-anchor-id="adf-test-cpi-malaysia">ADF Test: CPI Malaysia</h4>
