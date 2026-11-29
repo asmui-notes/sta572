@@ -829,7 +829,7 @@ The table below provides a side-by-side comparison of the three stochastic proce
 | **Model Form** | $Y_t = \phi_0 + \varepsilon_t$ | $Y_t = \phi_0 + \phi_1 Y_{t-1} + \varepsilon_t$ | $Y_t = Y_{t-1} + \varepsilon_t$ |
 | **Error Term** | $\varepsilon_t \sim N(0, \sigma^2_\varepsilon)$ | $\varepsilon_t \sim N(0, \sigma^2_\varepsilon)$ | $\varepsilon_t \sim N(0, \sigma^2_\varepsilon)$ |
 | **Mean** | $E(Y_t) = \phi_0$ | $E(Y_t) = \dfrac{\phi_0}{1 - \phi_1}$ | $k\phi_0 + Y_t$ |
-| **Variance** | Constant $(\sigma^2)$ | Constant if $|\phi_1| < 1$, $\;\dfrac{\sigma^2}{1 - \phi_1^2}$ | Not constant, $\;k\sigma^2_{\varepsilon_t}$ |
+| **Variance** | Constant $(\sigma^2)$ | Constant if $|\phi_1| < 1$, $\;\dfrac{\sigma^2}{1 - \phi_1^2}$ | Not constant, $\;k\sigma^2_{\varepsilon}$ |
 | **Stationary** | Stationary | Stationary if $|\phi_1| < 1$ | Not stationary |
 
 ------------------------------------------------------------------------

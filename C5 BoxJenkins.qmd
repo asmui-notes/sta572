@@ -280,6 +280,67 @@ The Box-Jenkins methodology involves **four iterative stages**:
 
 If validation fails, return to Stage 1 and revise the model.
 
+```{r}
+#| label: fig-bj-process
+#| fig-cap: "The Box-Jenkins methodology: four stages, with a feedback loop back to model identification whenever validation fails."
+#| fig-alt: "Vertical flow diagram of four boxes stacked top to bottom: Stage 1 Model Identification, Stage 2 Model Estimation, Stage 3 Model Validation, Stage 4 Model Application. Arrows point down from each stage to the next. A dashed red arrow runs from Stage 3 up the right-hand side back to Stage 1 and is labelled that, if validation fails, the model is revised."
+#| fig-width: 6.5
+#| fig-height: 7.8
+
+stages <- data.frame(
+  n     = 1:4,
+  title = c("Model Identification", "Model Estimation",
+            "Model Validation",     "Model Application"),
+  how   = c("Use ACF/PACF and the ADF test to choose p, d, q",
+            "Estimate the parameters using OLS or MLE",
+            "Check residuals for white noise (Ljung-Box, AIC, BIC)",
+            "Generate forecasts from the best model"),
+  fill  = c("#e3eef8", "#e3eef8", "#fdeed8", "#e1f2e1"),
+  edge  = c("#1f77b4", "#1f77b4", "#e08a1e", "#2ca02c")
+)
+bh <- 1.6; gap <- 1.0; xc <- 3.4; bw <- 6.2        # box height, gap, centre and width
+stages$ymax <- 9.9 - (stages$n - 1) * (bh + gap)
+stages$ymin <- stages$ymax - bh
+stages$xmin <- xc - bw / 2
+stages$xmax <- xc + bw / 2
+xl <- stages$xmax[1] + 0.9                          # x of the feedback line
+arr <- grid::arrow(length = grid::unit(0.22, "cm"), type = "closed")
+
+ggplot() +
+  # the four stage boxes
+  geom_rect(data = stages,
+            aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = fill, colour = edge),
+            linewidth = 0.9) +
+  geom_text(data = stages, aes(x = xc, y = ymax - 0.32, label = paste("STAGE", n)),
+            size = 3.2, colour = "grey40", fontface = "bold") +
+  geom_text(data = stages, aes(x = xc, y = ymax - 0.80, label = title),
+            size = 5.2, fontface = "bold") +
+  geom_text(data = stages, aes(x = xc, y = ymin + 0.38, label = how),
+            size = 3.7, colour = "grey20") +
+  # forward arrows (downwards)
+  geom_segment(aes(x = xc, xend = xc,
+                   y = stages$ymin[1:3] - 0.06, yend = stages$ymax[2:4] + 0.06),
+               arrow = arr, linewidth = 0.9, colour = "#1f77b4") +
+  annotate("text", x = xc + 0.25, y = (stages$ymin[3] + stages$ymax[4]) / 2,
+           label = "passes", size = 3.6, colour = "#2ca02c", fontface = "bold", hjust = 0) +
+  # feedback loop: validation fails -> back to identification
+  geom_path(aes(x = c(stages$xmax[3] + 0.06, xl, xl, stages$xmax[1] + 0.06),
+                y = c(mean(c(stages$ymin[3], stages$ymax[3])),
+                      mean(c(stages$ymin[3], stages$ymax[3])),
+                      mean(c(stages$ymin[1], stages$ymax[1])),
+                      mean(c(stages$ymin[1], stages$ymax[1])))),
+            colour = "#d62728", linewidth = 0.9, linetype = "dashed",
+            arrow = arr, lineend = "round") +
+  annotate("label", x = xl, y = mean(c(stages$ymax[1], stages$ymin[3])),
+           label = "fails: revise the model\n(return to Stage 1)",
+           size = 3.6, colour = "#d62728", fontface = "bold", angle = 90, lineheight = 0.95,
+           fill = "white", linewidth = 0, label.padding = grid::unit(0.3, "lines")) +
+  scale_fill_identity() + scale_colour_identity() +
+  coord_cartesian(xlim = c(0, 8.0), ylim = c(0, 10.1), expand = FALSE) +
+  theme_void() +
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+```
+
 **General identification rules:**
 
 -   Data fluctuates around a constant value → ARMA($p,q$)
