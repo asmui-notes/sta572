@@ -165,6 +165,50 @@ Solving these two normal equations simultaneously yields the OLS estimates $\hat
 In practice, R's `lm()` function performs all of these calculations internally using matrix algebra. Understanding the derivation helps you interpret what the function is doing under the hood and why the assumptions matter.
 :::
 
+### Multiple Linear Regression vs Vector Autoregressive (VAR) Model
+
+Both models can be estimated with OLS, but they are built for different purposes.
+
+**Multiple linear regression (MLR)** is a *single equation* (Equation 2). One variable, $y_t$, is the dependent variable. The other variables are explanatory variables: they are assumed to influence $y_t$, but not to be influenced by it. The relationship runs one way, from $x$ to $y$.
+
+A **vector autoregressive (VAR) model** is a *system of equations*, one for each variable. Every variable is treated as **endogenous**: each is explained by its own past values *and* the past values of all the other variables in the system. For two variables, $y_{1t}$ and $y_{2t}$, a VAR(1) is:
+
+$$\begin{aligned}
+y_{1t} &= c_1 + \phi_{11}\,y_{1,t-1} + \phi_{12}\,y_{2,t-1} + \varepsilon_{1t} \\
+y_{2t} &= c_2 + \phi_{21}\,y_{1,t-1} + \phi_{22}\,y_{2,t-1} + \varepsilon_{2t}
+\end{aligned}$$
+
+For $k$ variables and $p$ lags, the system is written in vector form as $\mathbf{y}_t = \mathbf{c} + \Phi_1\mathbf{y}_{t-1} + \cdots + \Phi_p\mathbf{y}_{t-p} + \boldsymbol{\varepsilon}_t$.
+
+**Example.** For car registrations and the unemployment rate, a regression asks how unemployment *explains* registrations. A VAR lets each depend on last year's value of both, so unemployment can affect registrations and registrations can feed back on unemployment.
+
+| Feature | Multiple linear regression | VAR |
+|:---|:---|:---|
+| Number of equations | One | $k$, one for each variable |
+| Role of the variables | One dependent; the others are explanatory and assumed given | All variables are endogenous and treated alike |
+| Direction of influence | One way ($x \rightarrow y$) | Two way (feedback between variables) |
+| Right-hand side | Current (and possibly lagged) explanatory variables | Lags of *all* the variables in the system |
+| Theory needed | Strong: must decide which variable is the outcome | Less: choose the variables and the lag length $p$ |
+| Forecasting | Needs future values of the explanatory variables | Forecasts all the variables together |
+| Estimation | OLS | OLS, applied to each equation separately |
+
+::: {.callout-tip collapse="true"}
+### Read further: when to use each, and the limits of VAR (click to expand)
+
+**Use multiple regression when** theory tells you which variable is the outcome and which are the drivers, and you want to measure the effect of a driver, for example how much a change in the lending rate changes car registrations. The price is the problem described under *Future Values of Independent Variables*: to forecast $y$ you must also know, or forecast, the explanatory variables.
+
+**Use a VAR when** the variables influence one another and you want to forecast several series together, to see how a shock to one variable spreads to the others, or to test whether one variable helps predict another (Granger causality). Because every variable is forecast inside the system, no outside values of the other variables are needed.
+
+**Limits of a VAR:**
+
+-   **Many parameters.** There are $k + k^2p$ coefficients, so it needs a reasonably long series. Two variables with one lag already give 6.
+-   **Stationarity.** The variables should be stationary (for example after differencing); otherwise the results can be misleading.
+-   **Harder interpretation.** Individual coefficients are rarely interpreted on their own; the system is usually studied through forecasts, impulse responses and Granger causality tests.
+-   **Lags only.** The basic VAR has no current-period explanatory variables on the right-hand side, so it describes dynamics rather than the effect of a driver.
+
+In R, VAR models are fitted with `VAR()` in the `fable` package (loaded with `fpp3`) or with `vars::VAR()`.
+:::
+
 ---
 
 ## Issues in the Econometric Construction

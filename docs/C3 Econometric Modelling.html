@@ -222,6 +222,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#ordinary-least-squares-ols" id="toc-ordinary-least-squares-ols" class="nav-link" data-scroll-target="#ordinary-least-squares-ols"><span class="header-section-number">3.3.1</span> Ordinary Least Squares (OLS)</a></li>
   <li><a href="#deriving-the-ols-estimators-simple-regression" id="toc-deriving-the-ols-estimators-simple-regression" class="nav-link" data-scroll-target="#deriving-the-ols-estimators-simple-regression"><span class="header-section-number">3.3.2</span> Deriving the OLS Estimators (Simple Regression)</a></li>
+  <li><a href="#multiple-linear-regression-vs-vector-autoregressive-var-model" id="toc-multiple-linear-regression-vs-vector-autoregressive-var-model" class="nav-link" data-scroll-target="#multiple-linear-regression-vs-vector-autoregressive-var-model"><span class="header-section-number">3.3.3</span> Multiple Linear Regression vs Vector Autoregressive (VAR) Model</a></li>
   </ul></li>
   <li><a href="#issues-in-the-econometric-construction" id="toc-issues-in-the-econometric-construction" class="nav-link" data-scroll-target="#issues-in-the-econometric-construction"><span class="header-section-number">3.4</span> Issues in the Econometric Construction</a>
   <ul class="collapse">
@@ -517,6 +518,94 @@ Note
 </div>
 <div class="callout-body-container callout-body">
 <p>In practice, R’s <code>lm()</code> function performs all of these calculations internally using matrix algebra. Understanding the derivation helps you interpret what the function is doing under the hood and why the assumptions matter.</p>
+</div>
+</div>
+</section>
+<section id="multiple-linear-regression-vs-vector-autoregressive-var-model" class="level3" data-number="3.3.3">
+<h3 data-number="3.3.3" class="anchored" data-anchor-id="multiple-linear-regression-vs-vector-autoregressive-var-model"><span class="header-section-number">3.3.3</span> Multiple Linear Regression vs Vector Autoregressive (VAR) Model</h3>
+<p>Both models can be estimated with OLS, but they are built for different purposes.</p>
+<p><strong>Multiple linear regression (MLR)</strong> is a <em>single equation</em> (Equation 2). One variable, <span class="math inline">\(y_t\)</span>, is the dependent variable. The other variables are explanatory variables: they are assumed to influence <span class="math inline">\(y_t\)</span>, but not to be influenced by it. The relationship runs one way, from <span class="math inline">\(x\)</span> to <span class="math inline">\(y\)</span>.</p>
+<p>A <strong>vector autoregressive (VAR) model</strong> is a <em>system of equations</em>, one for each variable. Every variable is treated as <strong>endogenous</strong>: each is explained by its own past values <em>and</em> the past values of all the other variables in the system. For two variables, <span class="math inline">\(y_{1t}\)</span> and <span class="math inline">\(y_{2t}\)</span>, a VAR(1) is:</p>
+<p><span class="math display">\[\begin{aligned}
+y_{1t} &amp;= c_1 + \phi_{11}\,y_{1,t-1} + \phi_{12}\,y_{2,t-1} + \varepsilon_{1t} \\
+y_{2t} &amp;= c_2 + \phi_{21}\,y_{1,t-1} + \phi_{22}\,y_{2,t-1} + \varepsilon_{2t}
+\end{aligned}\]</span></p>
+<p>For <span class="math inline">\(k\)</span> variables and <span class="math inline">\(p\)</span> lags, the system is written in vector form as <span class="math inline">\(\mathbf{y}_t = \mathbf{c} + \Phi_1\mathbf{y}_{t-1} + \cdots + \Phi_p\mathbf{y}_{t-p} + \boldsymbol{\varepsilon}_t\)</span>.</p>
+<p><strong>Example.</strong> For car registrations and the unemployment rate, a regression asks how unemployment <em>explains</em> registrations. A VAR lets each depend on last year’s value of both, so unemployment can affect registrations and registrations can feed back on unemployment.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Feature</th>
+<th style="text-align: left;">Multiple linear regression</th>
+<th style="text-align: left;">VAR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Number of equations</td>
+<td style="text-align: left;">One</td>
+<td style="text-align: left;"><span class="math inline">\(k\)</span>, one for each variable</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Role of the variables</td>
+<td style="text-align: left;">One dependent; the others are explanatory and assumed given</td>
+<td style="text-align: left;">All variables are endogenous and treated alike</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Direction of influence</td>
+<td style="text-align: left;">One way (<span class="math inline">\(x \rightarrow y\)</span>)</td>
+<td style="text-align: left;">Two way (feedback between variables)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Right-hand side</td>
+<td style="text-align: left;">Current (and possibly lagged) explanatory variables</td>
+<td style="text-align: left;">Lags of <em>all</em> the variables in the system</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Theory needed</td>
+<td style="text-align: left;">Strong: must decide which variable is the outcome</td>
+<td style="text-align: left;">Less: choose the variables and the lag length <span class="math inline">\(p\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Forecasting</td>
+<td style="text-align: left;">Needs future values of the explanatory variables</td>
+<td style="text-align: left;">Forecasts all the variables together</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Estimation</td>
+<td style="text-align: left;">OLS</td>
+<td style="text-align: left;">OLS, applied to each equation separately</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Read further: when to use each, and the limits of VAR (click to expand)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Use multiple regression when</strong> theory tells you which variable is the outcome and which are the drivers, and you want to measure the effect of a driver, for example how much a change in the lending rate changes car registrations. The price is the problem described under <em>Future Values of Independent Variables</em>: to forecast <span class="math inline">\(y\)</span> you must also know, or forecast, the explanatory variables.</p>
+<p><strong>Use a VAR when</strong> the variables influence one another and you want to forecast several series together, to see how a shock to one variable spreads to the others, or to test whether one variable helps predict another (Granger causality). Because every variable is forecast inside the system, no outside values of the other variables are needed.</p>
+<p><strong>Limits of a VAR:</strong></p>
+<ul>
+<li><strong>Many parameters.</strong> There are <span class="math inline">\(k + k^2p\)</span> coefficients, so it needs a reasonably long series. Two variables with one lag already give 6.</li>
+<li><strong>Stationarity.</strong> The variables should be stationary (for example after differencing); otherwise the results can be misleading.</li>
+<li><strong>Harder interpretation.</strong> Individual coefficients are rarely interpreted on their own; the system is usually studied through forecasts, impulse responses and Granger causality tests.</li>
+<li><strong>Lags only.</strong> The basic VAR has no current-period explanatory variables on the right-hand side, so it describes dynamics rather than the effect of a driver.</li>
+</ul>
+<p>In R, VAR models are fitted with <code>VAR()</code> in the <code>fable</code> package (loaded with <code>fpp3</code>) or with <code>vars::VAR()</code>.</p>
+</div>
 </div>
 </div>
 <hr>
@@ -1416,7 +1505,7 @@ F-statistic: 269.6 on 8 and 44 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1    -0.002775646      1.853213    0.17
+   1    -0.002775646      1.853213    0.16
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1538,7 +1627,7 @@ F-statistic: 307.4 on 7 and 45 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.03327008      1.751804   0.066
+   1      0.03327008      1.751804    0.08
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1656,7 +1745,7 @@ F-statistic: 365.1 on 6 and 46 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.04457492      1.745045   0.076
+   1      0.04457492      1.745045   0.092
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1772,7 +1861,7 @@ F-statistic: 447.1 on 5 and 47 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.05141295      1.734915    0.15
+   1      0.05141295      1.734915   0.144
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1886,7 +1975,7 @@ F-statistic: 570.8 on 4 and 48 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.05149487      1.734734   0.144
+   1      0.05149487      1.734734    0.15
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -2004,7 +2093,7 @@ F-statistic: 529.2 on 3 and 49 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1     -0.06392779      1.755684   0.194
+   1     -0.06392779      1.755684   0.182
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -2344,42 +2433,42 @@ Table&nbsp;2: Summary of all models in the General-to-Specific procedure
 <td style="text-align: left;">Model 2</td>
 <td style="text-align: left;">&lt;U+2014&gt; (add lag1)</td>
 <td style="text-align: left;">0.9764</td>
-<td style="text-align: left;">0.170</td>
+<td style="text-align: left;">0.140</td>
 <td style="text-align: left;">0.020</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 3</td>
 <td style="text-align: left;">GDP removed</td>
 <td style="text-align: left;">0.9763</td>
-<td style="text-align: left;">0.056</td>
+<td style="text-align: left;">0.090</td>
 <td style="text-align: left;">0.044</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Model 4</td>
 <td style="text-align: left;">Income removed</td>
 <td style="text-align: left;">0.9768</td>
-<td style="text-align: left;">0.100</td>
+<td style="text-align: left;">0.090</td>
 <td style="text-align: left;">0.039</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 5</td>
 <td style="text-align: left;">Total Population removed</td>
 <td style="text-align: left;">0.9772</td>
-<td style="text-align: left;">0.114</td>
+<td style="text-align: left;">0.140</td>
 <td style="text-align: left;">0.033</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Model 6</td>
 <td style="text-align: left;">CPI removed</td>
 <td style="text-align: left;">0.9777</td>
-<td style="text-align: left;">0.144</td>
+<td style="text-align: left;">0.152</td>
 <td style="text-align: left;">0.018</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 7</td>
 <td style="text-align: left;">Total Export removed</td>
 <td style="text-align: left;">0.9682</td>
-<td style="text-align: left;">0.168</td>
+<td style="text-align: left;">0.188</td>
 <td style="text-align: left;">0.220</td>
 </tr>
 </tbody>
