@@ -298,6 +298,11 @@ window.Quarto = {
 
 
 
+<style>
+/* A display equation that is still wider than the text column scrolls inside it,
+   instead of running underneath the table of contents */
+mjx-container[display="true"] { max-width: 100%; min-width: 0 !important; overflow-x: auto; overflow-y: hidden; }
+</style>
 <section id="econometric-modelling" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Econometric Modelling</h1>
 <p>Set up the R programming environment for Chapter 3.</p>
@@ -453,7 +458,11 @@ Note
 <section id="general-model-with-lag-variables" class="level3" data-number="3.2.3">
 <h3 data-number="3.2.3" class="anchored" data-anchor-id="general-model-with-lag-variables"><span class="header-section-number">3.2.3</span> General Model with Lag Variables</h3>
 <p>A more general model, the <strong>Autoregressive Distributed Lag (ADL)</strong> model, allows both lagged values of the dependent variable and lagged values of the independent variables:</p>
-<p><span class="math display">\[y_t = \beta_0 + \beta_1 x_{1t} + \cdots + \beta_m x_{mt} + \phi_1 y_{t-1} + \cdots + \phi_p y_{t-p} + \omega_{11} x_{1(t-1)} + \cdots + \omega_{pm} x_{m(t-j)} + \varepsilon_t \tag{4}\]</span></p>
+<p><span class="math display">\[\begin{aligned}
+y_t &amp;= \beta_0 + \beta_1 x_{1t} + \cdots + \beta_m x_{mt} \\
+    &amp;\quad + \phi_1 y_{t-1} + \cdots + \phi_p y_{t-p} \\
+    &amp;\quad + \omega_{11} x_{1(t-1)} + \cdots + \omega_{mq} x_{m(t-q)} + \varepsilon_t
+\end{aligned} \tag{4}\]</span></p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -686,7 +695,10 @@ Note
 <ol type="1">
 <li>Formulate a sufficiently large <strong>unrestricted (general) model</strong> — the ADL model — including all candidate independent variables and their lags:</li>
 </ol>
-<p><span class="math display">\[y_t = \beta_0 + \sum_{m=1}^{k} \beta_m x_{mt} + \sum_{j=1}^{p} \phi_j y_{t-j} + \sum_{m=1}^{k}\sum_{j=1}^{q} \omega_{mj} x_{m(t-j)} + \varepsilon_t\]</span></p>
+<p><span class="math display">\[\begin{aligned}
+y_t &amp;= \beta_0 + \sum_{m=1}^{k} \beta_m x_{mt} + \sum_{j=1}^{p} \phi_j y_{t-j} \\
+    &amp;\quad + \sum_{m=1}^{k}\sum_{j=1}^{q} \omega_{mj} x_{m(t-j)} + \varepsilon_t
+\end{aligned}\]</span></p>
 <ol start="2" type="1">
 <li>Apply diagnostic tests at each stage.</li>
 <li>Drop the <strong>most insignificant</strong> variable (highest <span class="math inline">\(p\)</span>-value) at each step — one at a time.</li>
@@ -1161,7 +1173,11 @@ Figure&nbsp;1: Number of new car registrations in Malaysia, 1969–2022
 <section id="model-1-full-model-all-variables-no-lag" class="level3" data-number="3.8.2">
 <h3 data-number="3.8.2" class="anchored" data-anchor-id="model-1-full-model-all-variables-no-lag"><span class="header-section-number">3.8.2</span> Model 1 — Full Model (All Variables, No Lag)</h3>
 <p>The first model includes all seven independent variables, with no lagged terms. It is the starting point of the procedure, but because it contains no lag of <span class="math inline">\(y_t\)</span> it is not yet the full ADL (general) model described earlier; that is Model 2, which adds <span class="math inline">\(y_{t-1}\)</span>. Note also that Model 1 is estimated on 54 observations, whereas Models 2–7 lose the first observation to the lag and use 53, so Model 1’s fit statistics are not strictly comparable with the others.</p>
-<p><span class="math display">\[\hat{y}_t = \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) + \hat{\beta}_4(\text{GDP}) + \hat{\beta}_5(\text{Export}) + \hat{\beta}_6(\text{Population}) + \hat{\beta}_7(\text{Income})\]</span></p>
+<p><span class="math display">\[\begin{aligned}
+\hat{y}_t &amp;= \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) \\
+          &amp;\quad + \hat{\beta}_4(\text{GDP}) + \hat{\beta}_5(\text{Export}) + \hat{\beta}_6(\text{Population}) \\
+          &amp;\quad + \hat{\beta}_7(\text{Income})
+\end{aligned}\]</span></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -1319,7 +1335,11 @@ Note
 <section id="model-2-add-lag-of-dependent-variable" class="level3" data-number="3.8.3">
 <h3 data-number="3.8.3" class="anchored" data-anchor-id="model-2-add-lag-of-dependent-variable"><span class="header-section-number">3.8.3</span> Model 2 — Add Lag of Dependent Variable</h3>
 <p>Adding <span class="math inline">\(y_{t-1}\)</span> (lag 1 of car registrations) is the standard remedy for serial correlation.</p>
-<p><span class="math display">\[\hat{y}_t = \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) + \hat{\beta}_4(\text{GDP}) + \hat{\beta}_5(\text{Export}) + \hat{\beta}_6(\text{Population}) + \hat{\beta}_7(\text{Income}) + \hat{\phi}_1 y_{t-1}\]</span></p>
+<p><span class="math display">\[\begin{aligned}
+\hat{y}_t &amp;= \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) \\
+          &amp;\quad + \hat{\beta}_4(\text{GDP}) + \hat{\beta}_5(\text{Export}) + \hat{\beta}_6(\text{Population}) \\
+          &amp;\quad + \hat{\beta}_7(\text{Income}) + \hat{\phi}_1 y_{t-1}
+\end{aligned}\]</span></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -1396,7 +1416,7 @@ F-statistic: 269.6 on 8 and 44 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1    -0.002775646      1.853213   0.118
+   1    -0.002775646      1.853213    0.14
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1518,7 +1538,7 @@ F-statistic: 307.4 on 7 and 45 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.03327008      1.751804   0.076
+   1      0.03327008      1.751804   0.106
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1636,7 +1656,7 @@ F-statistic: 365.1 on 6 and 46 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.04457492      1.745045   0.114
+   1      0.04457492      1.745045   0.098
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1752,7 +1772,7 @@ F-statistic: 447.1 on 5 and 47 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.05141295      1.734915   0.114
+   1      0.05141295      1.734915   0.122
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1866,7 +1886,7 @@ F-statistic: 570.8 on 4 and 48 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.05149487      1.734734   0.148
+   1      0.05149487      1.734734   0.156
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1984,7 +2004,7 @@ F-statistic: 529.2 on 3 and 49 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1     -0.06392779      1.755684   0.192
+   1     -0.06392779      1.755684   0.202
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -2324,42 +2344,42 @@ Table&nbsp;2: Summary of all models in the General-to-Specific procedure
 <td style="text-align: left;">Model 2</td>
 <td style="text-align: left;">&lt;U+2014&gt; (add lag1)</td>
 <td style="text-align: left;">0.9764</td>
-<td style="text-align: left;">0.100</td>
+<td style="text-align: left;">0.152</td>
 <td style="text-align: left;">0.020</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 3</td>
 <td style="text-align: left;">GDP removed</td>
 <td style="text-align: left;">0.9763</td>
-<td style="text-align: left;">0.060</td>
+<td style="text-align: left;">0.102</td>
 <td style="text-align: left;">0.044</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Model 4</td>
 <td style="text-align: left;">Income removed</td>
 <td style="text-align: left;">0.9768</td>
-<td style="text-align: left;">0.076</td>
+<td style="text-align: left;">0.070</td>
 <td style="text-align: left;">0.039</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 5</td>
 <td style="text-align: left;">Total Population removed</td>
 <td style="text-align: left;">0.9772</td>
-<td style="text-align: left;">0.126</td>
+<td style="text-align: left;">0.148</td>
 <td style="text-align: left;">0.033</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Model 6</td>
 <td style="text-align: left;">CPI removed</td>
 <td style="text-align: left;">0.9777</td>
-<td style="text-align: left;">0.180</td>
+<td style="text-align: left;">0.178</td>
 <td style="text-align: left;">0.018</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 7</td>
 <td style="text-align: left;">Total Export removed</td>
 <td style="text-align: left;">0.9682</td>
-<td style="text-align: left;">0.224</td>
+<td style="text-align: left;">0.200</td>
 <td style="text-align: left;">0.220</td>
 </tr>
 </tbody>

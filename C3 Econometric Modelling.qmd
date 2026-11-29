@@ -2,6 +2,14 @@
 number-offset: 2
 ---
 
+```{=html}
+<style>
+/* A display equation that is still wider than the text column scrolls inside it,
+   instead of running underneath the table of contents */
+mjx-container[display="true"] { max-width: 100%; min-width: 0 !important; overflow-x: auto; overflow-y: hidden; }
+</style>
+```
+
 # Econometric Modelling
 
 
@@ -95,7 +103,11 @@ where:
 
 A more general model, the **Autoregressive Distributed Lag (ADL)** model, allows both lagged values of the dependent variable and lagged values of the independent variables:
 
-$$y_t = \beta_0 + \beta_1 x_{1t} + \cdots + \beta_m x_{mt} + \phi_1 y_{t-1} + \cdots + \phi_p y_{t-p} + \omega_{11} x_{1(t-1)} + \cdots + \omega_{pm} x_{m(t-j)} + \varepsilon_t \tag{4}$$
+$$\begin{aligned}
+y_t &= \beta_0 + \beta_1 x_{1t} + \cdots + \beta_m x_{mt} \\
+    &\quad + \phi_1 y_{t-1} + \cdots + \phi_p y_{t-p} \\
+    &\quad + \omega_{11} x_{1(t-1)} + \cdots + \omega_{mq} x_{m(t-q)} + \varepsilon_t
+\end{aligned} \tag{4}$$
 
 ::: {.callout-note}
 Including lagged values of $y_t$ in the model is one of the most effective remedies for serial correlation. The ADL model is the foundation of the **General-to-Specific** modelling strategy covered later in this chapter.
@@ -253,7 +265,10 @@ The General-to-Specific approach is based on the **principle of parsimony**:
 
 1. Formulate a sufficiently large **unrestricted (general) model** — the ADL model — including all candidate independent variables and their lags:
 
-$$y_t = \beta_0 + \sum_{m=1}^{k} \beta_m x_{mt} + \sum_{j=1}^{p} \phi_j y_{t-j} + \sum_{m=1}^{k}\sum_{j=1}^{q} \omega_{mj} x_{m(t-j)} + \varepsilon_t$$
+$$\begin{aligned}
+y_t &= \beta_0 + \sum_{m=1}^{k} \beta_m x_{mt} + \sum_{j=1}^{p} \phi_j y_{t-j} \\
+    &\quad + \sum_{m=1}^{k}\sum_{j=1}^{q} \omega_{mj} x_{m(t-j)} + \varepsilon_t
+\end{aligned}$$
 
 2. Apply diagnostic tests at each stage.
 3. Drop the **most insignificant** variable (highest $p$-value) at each step — one at a time.
@@ -487,7 +502,11 @@ lag1 <- c(NA, econ$`Number of Car Registration ('000)`[
 
 The first model includes all seven independent variables, with no lagged terms. It is the starting point of the procedure, but because it contains no lag of $y_t$ it is not yet the full ADL (general) model described earlier; that is Model 2, which adds $y_{t-1}$. Note also that Model 1 is estimated on 54 observations, whereas Models 2–7 lose the first observation to the lag and use 53, so Model 1's fit statistics are not strictly comparable with the others.
 
-$$\hat{y}_t = \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) + \hat{\beta}_4(\text{GDP}) + \hat{\beta}_5(\text{Export}) + \hat{\beta}_6(\text{Population}) + \hat{\beta}_7(\text{Income})$$
+$$\begin{aligned}
+\hat{y}_t &= \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) \\
+          &\quad + \hat{\beta}_4(\text{GDP}) + \hat{\beta}_5(\text{Export}) + \hat{\beta}_6(\text{Population}) \\
+          &\quad + \hat{\beta}_7(\text{Income})
+\end{aligned}$$
 
 ```{r}
 #| label: model1
@@ -554,7 +573,11 @@ grid.arrange(p1, p2, ncol = 2)
 
 Adding $y_{t-1}$ (lag 1 of car registrations) is the standard remedy for serial correlation.
 
-$$\hat{y}_t = \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) + \hat{\beta}_4(\text{GDP}) + \hat{\beta}_5(\text{Export}) + \hat{\beta}_6(\text{Population}) + \hat{\beta}_7(\text{Income}) + \hat{\phi}_1 y_{t-1}$$
+$$\begin{aligned}
+\hat{y}_t &= \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) \\
+          &\quad + \hat{\beta}_4(\text{GDP}) + \hat{\beta}_5(\text{Export}) + \hat{\beta}_6(\text{Population}) \\
+          &\quad + \hat{\beta}_7(\text{Income}) + \hat{\phi}_1 y_{t-1}
+\end{aligned}$$
 
 ```{r}
 #| label: model2
