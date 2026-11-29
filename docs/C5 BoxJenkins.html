@@ -1385,14 +1385,14 @@ Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h} \frac{r_k^2}{T-k} \tag{22}
 <details class="code-fold">
 <summary>Show R Code</summary>
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>resid211 <span class="ot">&lt;-</span> <span class="fu">residuals</span>(m211)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Box.test</span>(resid211<span class="sc">$</span>.resid, <span class="at">lag =</span> <span class="dv">20</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">4</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Box.test</span>(resid211<span class="sc">$</span>.resid, <span class="at">lag =</span> <span class="dv">20</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">3</span>)   <span class="co"># fitdf = p + q = 2 + 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Box-Ljung test
 
 data:  resid211$.resid
-X-squared = 21.023, df = 16, p-value = 0.1776</code></pre>
+X-squared = 21.023, df = 17, p-value = 0.2253</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -1454,7 +1454,26 @@ Figure&nbsp;11: ACF and PACF of residuals from ARIMA(2,1,1) fitted to the S&amp;
 3 ARIMA(2,1,1) 1731. 1732. 1744.</code></pre>
 </div>
 </div>
-<p>The model with the lowest AIC/BIC is selected as the best model.</p>
+<p>The model with the lowest AIC/BIC is normally preferred. Here the three models are very close: ARIMA(2,1,2) has the lowest AIC, ARIMA(1,1,0) has the lowest BIC, and ARIMA(2,1,1) is only a few points behind on AIC.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Why ARIMA(2,1,1) is still used in this chapter.</strong></p>
+<ul>
+<li>It is the model <strong>identified from the ACF and PACF</strong> in Stage 1, so carrying it through validation and forecasting shows the complete Box-Jenkins procedure from start to finish.</li>
+<li>The differences in AIC and BIC are small, and the alternatives do not forecast meaningfully better: on the evaluation set the three models have similar errors (see <a href="#tbl-candidate-models" class="quarto-xref">Table&nbsp;1</a> in the “Read further” box below).</li>
+<li>It passes the residual check: the Ljung-Box test and the residual ACF below show that its residuals behave like white noise.</li>
+</ul>
+<p>In practice a simpler model such as ARIMA(1,1,0) would be just as defensible. Whichever model is chosen, state the reason openly instead of leaving the choice to AIC alone.</p>
+</div>
+</div>
 </section>
 <section id="parameter-redundancy" class="level4">
 <h4 class="anchored" data-anchor-id="parameter-redundancy">Parameter Redundancy</h4>
@@ -1464,7 +1483,7 @@ y_t = -0.5\,y_{t-1} + \varepsilon_t + 0.5\,\varepsilon_{t-1} \tag{26}
 \]</span></p>
 <p>which superficially resembles ARMA(1,1) but is not a genuinely different model. Always inspect ACF/PACF diagnostics to avoid over-parameterisation.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1473,7 +1492,7 @@ Read further: building a candidate model table (click to expand)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Instead of fitting one model, fit a small set of <strong>candidates</strong> and compare them side by side. The candidates below are the model suggested by the ACF/PACF (ARIMA(2,1,1)), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:</p>
 <ul>
@@ -1754,7 +1773,7 @@ Exercise
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1763,7 +1782,7 @@ Answer
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>Step 1 — Expand the ARIMA(2,1,1) equation</strong></p>
 <p>The ARIMA(2,1,1) model in differenced form is:</p>

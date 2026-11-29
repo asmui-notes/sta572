@@ -792,7 +792,7 @@ If $p$-value $> 0.05$ → fail to reject $H_0$ → residuals are white noise →
 #| echo: true
 
 resid211 <- residuals(m211)
-Box.test(resid211$.resid, lag = 20, type = "Ljung-Box", fitdf = 4)
+Box.test(resid211$.resid, lag = 20, type = "Ljung-Box", fitdf = 3)   # fitdf = p + q = 2 + 1
 ```
 
 ```{r}
@@ -844,7 +844,17 @@ bind_rows(
   arrange(AIC)
 ```
 
-The model with the lowest AIC/BIC is selected as the best model.
+The model with the lowest AIC/BIC is normally preferred. Here the three models are very close: ARIMA(2,1,2) has the lowest AIC, ARIMA(1,1,0) has the lowest BIC, and ARIMA(2,1,1) is only a few points behind on AIC.
+
+::: callout-note
+**Why ARIMA(2,1,1) is still used in this chapter.**
+
+-   It is the model **identified from the ACF and PACF** in Stage 1, so carrying it through validation and forecasting shows the complete Box-Jenkins procedure from start to finish.
+-   The differences in AIC and BIC are small, and the alternatives do not forecast meaningfully better: on the evaluation set the three models have similar errors (see @tbl-candidate-models in the "Read further" box below).
+-   It passes the residual check: the Ljung-Box test and the residual ACF below show that its residuals behave like white noise.
+
+In practice a simpler model such as ARIMA(1,1,0) would be just as defensible. Whichever model is chosen, state the reason openly instead of leaving the choice to AIC alone.
+:::
 
 #### Parameter Redundancy
 
