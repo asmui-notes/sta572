@@ -496,7 +496,7 @@ where $R_i^2$ is the $R^2$ from regressing variable $i$ on all other independent
 
 ## Forecasting Using Econometric Models in R
 
-### Worked Example: Forecasting New Car Registrations in Malaysia
+### Worked Example: Forecasting New Car Registrations in Malaysia {.unnumbered}
 
 This section demonstrates the complete step-by-step procedure for building an econometric model for forecasting purposes.
 
@@ -556,8 +556,7 @@ lag1 <- c(NA, econ$`Number of Car Registration ('000)`[
 
 ---
 
-### Model 1 — Full Model (All Variables, No Lag)
-
+### Model 1 — Full Model (All Variables, No Lag) {.unnumbered}
 The first model includes all seven independent variables, with no lagged terms. It is the starting point of the procedure, but because it contains no lag of $y_t$ it is not yet the full ADL (general) model described earlier; that is Model 2, which adds $y_{t-1}$. Note also that Model 1 is estimated on 54 observations, whereas Models 2–7 lose the first observation to the lag and use 53, so Model 1's fit statistics are not strictly comparable with the others.
 
 $$\begin{aligned}
@@ -627,8 +626,7 @@ grid.arrange(p1, p2, ncol = 2)
 
 ---
 
-### Model 2 — Add Lag of Dependent Variable
-
+### Model 2 — Add Lag of Dependent Variable {.unnumbered}
 Adding $y_{t-1}$ (lag 1 of car registrations) is the standard remedy for serial correlation.
 
 $$\begin{aligned}
@@ -673,8 +671,7 @@ bptest(model2)
 
 ---
 
-### Model 3 — Remove GDP
-
+### Model 3 — Remove GDP {.unnumbered}
 ```{r}
 #| label: model3
 # Model 3: remove GDP (most insignificant + highest VIF)
@@ -710,8 +707,7 @@ bptest(model3)
 
 ---
 
-### Model 4 — Remove Income
-
+### Model 4 — Remove Income {.unnumbered}
 ```{r}
 #| label: model4
 # Model 4: remove Income (incorrect sign + most insignificant)
@@ -747,8 +743,7 @@ bptest(model4)
 
 ---
 
-### Model 5 — Remove Total Population
-
+### Model 5 — Remove Total Population {.unnumbered}
 ```{r}
 #| label: model5
 # Model 5: remove Total Population (incorrect sign + insignificant)
@@ -783,8 +778,7 @@ bptest(model5)
 
 ---
 
-### Model 6 — Remove CPI
-
+### Model 6 — Remove CPI {.unnumbered}
 ```{r}
 #| label: model6
 # Model 6: remove CPI (most insignificant)
@@ -826,8 +820,7 @@ The consequences of this choice are discussed under Model 7.
 
 ---
 
-### Model 7 — Final Model (Remove Total Export)
-
+### Model 7 — Final Model (Remove Total Export) {.unnumbered}
 ```{r}
 #| label: model7
 # Model 7: final model — remove Total Export
@@ -914,7 +907,7 @@ ggplot(fit_df, aes(x = Year)) +
 
 ---
 
-### The Final Estimated Equation
+### The Final Estimated Equation {.unnumbered}
 
 The final estimated model is:
 
@@ -942,7 +935,7 @@ All signs are consistent with economic theory: higher unemployment and higher bo
 
 ---
 
-### Forecasting with the Final Model
+### Forecasting with the Final Model {.unnumbered}
 
 #### Point Forecast for 2023
 

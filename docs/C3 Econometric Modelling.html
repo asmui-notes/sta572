@@ -267,24 +267,24 @@ window.Quarto = {
   </ul></li>
   <li><a href="#forecasting-using-econometric-models-in-r" id="toc-forecasting-using-econometric-models-in-r" class="nav-link" data-scroll-target="#forecasting-using-econometric-models-in-r"><span class="header-section-number">3.8</span> Forecasting Using Econometric Models in R</a>
   <ul class="collapse">
-  <li><a href="#worked-example-forecasting-new-car-registrations-in-malaysia" id="toc-worked-example-forecasting-new-car-registrations-in-malaysia" class="nav-link" data-scroll-target="#worked-example-forecasting-new-car-registrations-in-malaysia"><span class="header-section-number">3.8.1</span> Worked Example: Forecasting New Car Registrations in Malaysia</a>
+  <li><a href="#worked-example-forecasting-new-car-registrations-in-malaysia" id="toc-worked-example-forecasting-new-car-registrations-in-malaysia" class="nav-link" data-scroll-target="#worked-example-forecasting-new-car-registrations-in-malaysia">Worked Example: Forecasting New Car Registrations in Malaysia</a>
   <ul class="collapse">
   <li><a href="#data-overview" id="toc-data-overview" class="nav-link" data-scroll-target="#data-overview">Data Overview</a></li>
   <li><a href="#variable-names" id="toc-variable-names" class="nav-link" data-scroll-target="#variable-names">Variable Names</a></li>
   <li><a href="#creating-the-lag-variable" id="toc-creating-the-lag-variable" class="nav-link" data-scroll-target="#creating-the-lag-variable">Creating the Lag Variable</a></li>
   </ul></li>
-  <li><a href="#model-1-full-model-all-variables-no-lag" id="toc-model-1-full-model-all-variables-no-lag" class="nav-link" data-scroll-target="#model-1-full-model-all-variables-no-lag"><span class="header-section-number">3.8.2</span> Model 1 — Full Model (All Variables, No Lag)</a></li>
-  <li><a href="#model-2-add-lag-of-dependent-variable" id="toc-model-2-add-lag-of-dependent-variable" class="nav-link" data-scroll-target="#model-2-add-lag-of-dependent-variable"><span class="header-section-number">3.8.3</span> Model 2 — Add Lag of Dependent Variable</a></li>
-  <li><a href="#model-3-remove-gdp" id="toc-model-3-remove-gdp" class="nav-link" data-scroll-target="#model-3-remove-gdp"><span class="header-section-number">3.8.4</span> Model 3 — Remove GDP</a></li>
-  <li><a href="#model-4-remove-income" id="toc-model-4-remove-income" class="nav-link" data-scroll-target="#model-4-remove-income"><span class="header-section-number">3.8.5</span> Model 4 — Remove Income</a></li>
-  <li><a href="#model-5-remove-total-population" id="toc-model-5-remove-total-population" class="nav-link" data-scroll-target="#model-5-remove-total-population"><span class="header-section-number">3.8.6</span> Model 5 — Remove Total Population</a></li>
-  <li><a href="#model-6-remove-cpi" id="toc-model-6-remove-cpi" class="nav-link" data-scroll-target="#model-6-remove-cpi"><span class="header-section-number">3.8.7</span> Model 6 — Remove CPI</a></li>
-  <li><a href="#model-7-final-model-remove-total-export" id="toc-model-7-final-model-remove-total-export" class="nav-link" data-scroll-target="#model-7-final-model-remove-total-export"><span class="header-section-number">3.8.8</span> Model 7 — Final Model (Remove Total Export)</a></li>
-  <li><a href="#the-final-estimated-equation" id="toc-the-final-estimated-equation" class="nav-link" data-scroll-target="#the-final-estimated-equation"><span class="header-section-number">3.8.9</span> The Final Estimated Equation</a>
+  <li><a href="#model-1-full-model-all-variables-no-lag" id="toc-model-1-full-model-all-variables-no-lag" class="nav-link" data-scroll-target="#model-1-full-model-all-variables-no-lag">Model 1 — Full Model (All Variables, No Lag)</a></li>
+  <li><a href="#model-2-add-lag-of-dependent-variable" id="toc-model-2-add-lag-of-dependent-variable" class="nav-link" data-scroll-target="#model-2-add-lag-of-dependent-variable">Model 2 — Add Lag of Dependent Variable</a></li>
+  <li><a href="#model-3-remove-gdp" id="toc-model-3-remove-gdp" class="nav-link" data-scroll-target="#model-3-remove-gdp">Model 3 — Remove GDP</a></li>
+  <li><a href="#model-4-remove-income" id="toc-model-4-remove-income" class="nav-link" data-scroll-target="#model-4-remove-income">Model 4 — Remove Income</a></li>
+  <li><a href="#model-5-remove-total-population" id="toc-model-5-remove-total-population" class="nav-link" data-scroll-target="#model-5-remove-total-population">Model 5 — Remove Total Population</a></li>
+  <li><a href="#model-6-remove-cpi" id="toc-model-6-remove-cpi" class="nav-link" data-scroll-target="#model-6-remove-cpi">Model 6 — Remove CPI</a></li>
+  <li><a href="#model-7-final-model-remove-total-export" id="toc-model-7-final-model-remove-total-export" class="nav-link" data-scroll-target="#model-7-final-model-remove-total-export">Model 7 — Final Model (Remove Total Export)</a></li>
+  <li><a href="#the-final-estimated-equation" id="toc-the-final-estimated-equation" class="nav-link" data-scroll-target="#the-final-estimated-equation">The Final Estimated Equation</a>
   <ul class="collapse">
   <li><a href="#interpretation-of-coefficients" id="toc-interpretation-of-coefficients" class="nav-link" data-scroll-target="#interpretation-of-coefficients">Interpretation of Coefficients</a></li>
   </ul></li>
-  <li><a href="#forecasting-with-the-final-model" id="toc-forecasting-with-the-final-model" class="nav-link" data-scroll-target="#forecasting-with-the-final-model"><span class="header-section-number">3.8.10</span> Forecasting with the Final Model</a>
+  <li><a href="#forecasting-with-the-final-model" id="toc-forecasting-with-the-final-model" class="nav-link" data-scroll-target="#forecasting-with-the-final-model">Forecasting with the Final Model</a>
   <ul class="collapse">
   <li><a href="#point-forecast-for-2023" id="toc-point-forecast-for-2023" class="nav-link" data-scroll-target="#point-forecast-for-2023">Point Forecast for 2023</a></li>
   <li><a href="#model-selection-summary-table" id="toc-model-selection-summary-table" class="nav-link" data-scroll-target="#model-selection-summary-table">Model Selection Summary Table</a></li>
@@ -1064,8 +1064,8 @@ Note
 </section>
 <section id="forecasting-using-econometric-models-in-r" class="level2" data-number="3.8">
 <h2 data-number="3.8" class="anchored" data-anchor-id="forecasting-using-econometric-models-in-r"><span class="header-section-number">3.8</span> Forecasting Using Econometric Models in R</h2>
-<section id="worked-example-forecasting-new-car-registrations-in-malaysia" class="level3" data-number="3.8.1">
-<h3 data-number="3.8.1" class="anchored" data-anchor-id="worked-example-forecasting-new-car-registrations-in-malaysia"><span class="header-section-number">3.8.1</span> Worked Example: Forecasting New Car Registrations in Malaysia</h3>
+<section id="worked-example-forecasting-new-car-registrations-in-malaysia" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="worked-example-forecasting-new-car-registrations-in-malaysia">Worked Example: Forecasting New Car Registrations in Malaysia</h3>
 <p>This section demonstrates the complete step-by-step procedure for building an econometric model for forecasting purposes.</p>
 <p><strong>Objective:</strong> Develop an econometric model to forecast the demand for cars in Malaysia, measured by the <strong>Number of New Car Registrations (’000)</strong>.</p>
 <section id="data-overview" class="level4">
@@ -1289,8 +1289,8 @@ Figure&nbsp;1: Number of new car registrations in Malaysia, 1969–2022
 <hr>
 </section>
 </section>
-<section id="model-1-full-model-all-variables-no-lag" class="level3" data-number="3.8.2">
-<h3 data-number="3.8.2" class="anchored" data-anchor-id="model-1-full-model-all-variables-no-lag"><span class="header-section-number">3.8.2</span> Model 1 — Full Model (All Variables, No Lag)</h3>
+<section id="model-1-full-model-all-variables-no-lag" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="model-1-full-model-all-variables-no-lag">Model 1 — Full Model (All Variables, No Lag)</h3>
 <p>The first model includes all seven independent variables, with no lagged terms. It is the starting point of the procedure, but because it contains no lag of <span class="math inline">\(y_t\)</span> it is not yet the full ADL (general) model described earlier; that is Model 2, which adds <span class="math inline">\(y_{t-1}\)</span>. Note also that Model 1 is estimated on 54 observations, whereas Models 2–7 lose the first observation to the lag and use 53, so Model 1’s fit statistics are not strictly comparable with the others.</p>
 <p><span class="math display">\[\begin{aligned}
 \hat{y}_t &amp;= \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) \\
@@ -1451,8 +1451,8 @@ Note
 </div>
 <hr>
 </section>
-<section id="model-2-add-lag-of-dependent-variable" class="level3" data-number="3.8.3">
-<h3 data-number="3.8.3" class="anchored" data-anchor-id="model-2-add-lag-of-dependent-variable"><span class="header-section-number">3.8.3</span> Model 2 — Add Lag of Dependent Variable</h3>
+<section id="model-2-add-lag-of-dependent-variable" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="model-2-add-lag-of-dependent-variable">Model 2 — Add Lag of Dependent Variable</h3>
 <p>Adding <span class="math inline">\(y_{t-1}\)</span> (lag 1 of car registrations) is the standard remedy for serial correlation.</p>
 <p><span class="math display">\[\begin{aligned}
 \hat{y}_t &amp;= \hat{\beta}_0 + \hat{\beta}_1(\text{Unemployment}) + \hat{\beta}_2(\text{CPI}) + \hat{\beta}_3(\text{BLR}) \\
@@ -1580,8 +1580,8 @@ Note
 </div>
 <hr>
 </section>
-<section id="model-3-remove-gdp" class="level3" data-number="3.8.4">
-<h3 data-number="3.8.4" class="anchored" data-anchor-id="model-3-remove-gdp"><span class="header-section-number">3.8.4</span> Model 3 — Remove GDP</h3>
+<section id="model-3-remove-gdp" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="model-3-remove-gdp">Model 3 — Remove GDP</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -1657,7 +1657,7 @@ F-statistic: 307.4 on 7 and 45 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.03327008      1.751804   0.098
+   1      0.03327008      1.751804   0.082
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1701,8 +1701,8 @@ Note
 </div>
 <hr>
 </section>
-<section id="model-4-remove-income" class="level3" data-number="3.8.5">
-<h3 data-number="3.8.5" class="anchored" data-anchor-id="model-4-remove-income"><span class="header-section-number">3.8.5</span> Model 4 — Remove Income</h3>
+<section id="model-4-remove-income" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="model-4-remove-income">Model 4 — Remove Income</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -1775,7 +1775,7 @@ F-statistic: 365.1 on 6 and 46 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.04457492      1.745045   0.106
+   1      0.04457492      1.745045   0.102
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1819,8 +1819,8 @@ Note
 </div>
 <hr>
 </section>
-<section id="model-5-remove-total-population" class="level3" data-number="3.8.6">
-<h3 data-number="3.8.6" class="anchored" data-anchor-id="model-5-remove-total-population"><span class="header-section-number">3.8.6</span> Model 5 — Remove Total Population</h3>
+<section id="model-5-remove-total-population" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="model-5-remove-total-population">Model 5 — Remove Total Population</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -1891,7 +1891,7 @@ F-statistic: 447.1 on 5 and 47 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.05141295      1.734915   0.128
+   1      0.05141295      1.734915   0.126
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -1934,8 +1934,8 @@ Note
 </div>
 <hr>
 </section>
-<section id="model-6-remove-cpi" class="level3" data-number="3.8.7">
-<h3 data-number="3.8.7" class="anchored" data-anchor-id="model-6-remove-cpi"><span class="header-section-number">3.8.7</span> Model 6 — Remove CPI</h3>
+<section id="model-6-remove-cpi" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="model-6-remove-cpi">Model 6 — Remove CPI</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -2005,7 +2005,7 @@ F-statistic: 570.8 on 4 and 48 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1      0.05149487      1.734734   0.142
+   1      0.05149487      1.734734   0.156
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -2055,8 +2055,8 @@ Note
 </div>
 <hr>
 </section>
-<section id="model-7-final-model-remove-total-export" class="level3" data-number="3.8.8">
-<h3 data-number="3.8.8" class="anchored" data-anchor-id="model-7-final-model-remove-total-export"><span class="header-section-number">3.8.8</span> Model 7 — Final Model (Remove Total Export)</h3>
+<section id="model-7-final-model-remove-total-export" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="model-7-final-model-remove-total-export">Model 7 — Final Model (Remove Total Export)</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -2123,7 +2123,7 @@ F-statistic: 529.2 on 3 and 49 DF,  p-value: &lt; 2.2e-16</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> lag Autocorrelation D-W Statistic p-value
-   1     -0.06392779      1.755684   0.236
+   1     -0.06392779      1.755684   0.196
  Alternative hypothesis: rho != 0</code></pre>
 </div>
 <details class="code-fold">
@@ -2238,8 +2238,8 @@ Note
 </div>
 <hr>
 </section>
-<section id="the-final-estimated-equation" class="level3" data-number="3.8.9">
-<h3 data-number="3.8.9" class="anchored" data-anchor-id="the-final-estimated-equation"><span class="header-section-number">3.8.9</span> The Final Estimated Equation</h3>
+<section id="the-final-estimated-equation" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="the-final-estimated-equation">The Final Estimated Equation</h3>
 <p>The final estimated model is:</p>
 <p><span class="math display">\[\hat{y}_t = 264.94 - 16.68\, x_{1t} - 13.84\, x_{2t} + 0.78\, y_{t-1}\]</span></p>
 <p>where:</p>
@@ -2292,8 +2292,8 @@ Note
 <hr>
 </section>
 </section>
-<section id="forecasting-with-the-final-model" class="level3" data-number="3.8.10">
-<h3 data-number="3.8.10" class="anchored" data-anchor-id="forecasting-with-the-final-model"><span class="header-section-number">3.8.10</span> Forecasting with the Final Model</h3>
+<section id="forecasting-with-the-final-model" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="forecasting-with-the-final-model">Forecasting with the Final Model</h3>
 <section id="point-forecast-for-2023" class="level4">
 <h4 class="anchored" data-anchor-id="point-forecast-for-2023">Point Forecast for 2023</h4>
 <p>Given:</p>
@@ -2456,42 +2456,42 @@ Table&nbsp;2: Summary of all models in the General-to-Specific procedure
 <td style="text-align: left;">Model 2</td>
 <td style="text-align: left;">— (add lag1)</td>
 <td style="text-align: left;">0.9764</td>
-<td style="text-align: left;">0.160</td>
+<td style="text-align: left;">0.124</td>
 <td style="text-align: left;">0.020</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 3</td>
 <td style="text-align: left;">GDP removed</td>
 <td style="text-align: left;">0.9763</td>
-<td style="text-align: left;">0.064</td>
+<td style="text-align: left;">0.072</td>
 <td style="text-align: left;">0.044</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Model 4</td>
 <td style="text-align: left;">Income removed</td>
 <td style="text-align: left;">0.9768</td>
-<td style="text-align: left;">0.100</td>
+<td style="text-align: left;">0.114</td>
 <td style="text-align: left;">0.039</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 5</td>
 <td style="text-align: left;">Total Population removed</td>
 <td style="text-align: left;">0.9772</td>
-<td style="text-align: left;">0.134</td>
+<td style="text-align: left;">0.130</td>
 <td style="text-align: left;">0.033</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Model 6</td>
 <td style="text-align: left;">CPI removed</td>
 <td style="text-align: left;">0.9777</td>
-<td style="text-align: left;">0.174</td>
+<td style="text-align: left;">0.140</td>
 <td style="text-align: left;">0.018</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Model 7</td>
 <td style="text-align: left;">Total Export removed</td>
 <td style="text-align: left;">0.9682</td>
-<td style="text-align: left;">0.188</td>
+<td style="text-align: left;">0.206</td>
 <td style="text-align: left;">0.220</td>
 </tr>
 </tbody>
