@@ -209,6 +209,19 @@ For $k$ variables and $p$ lags, the system is written in vector form as $\mathbf
 In R, VAR models are fitted with `VAR()` in the `fable` package (loaded with `fpp3`) or with `vars::VAR()`.
 :::
 
+::: {.callout-tip collapse="true"}
+### Read further: why do many time series textbooks leave out multivariate models? (click to expand)
+
+Multivariate models are covered, but mostly in more advanced books (for example Hamilton's *Time Series Analysis* and Lütkepohl's *New Introduction to Multiple Time Series Analysis*). Introductory books usually stay with a single series, for these reasons:
+
+-   **Univariate models come first.** Stationarity, the ACF/PACF, differencing and ARIMA are the foundation, and a VAR is the same idea written with vectors.
+-   **The mathematics is heavier.** Matrix algebra and stationarity conditions on whole matrices are needed.
+-   **The models grow quickly.** A VAR has $k + k^2p$ coefficients (5 variables and 2 lags give 55), so it needs a long series.
+-   **More variables do not always forecast better.** Simple univariate methods are often hard to beat, and a model with explanatory variables also needs their future values.
+-   **Time and scope.** One course is usually filled by the univariate toolkit; VAR, cointegration and error-correction models are left to a later course.
+-   **Different traditions.** Statistics, following Box and Jenkins, grew up around univariate modelling, while econometrics developed VAR, Granger causality and cointegration.
+:::
+
 ---
 
 ## Issues in the Econometric Construction
