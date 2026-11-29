@@ -11,7 +11,7 @@ Set up the R programming environment for Chapter 5.
 #| label: setup
 #| tbl-cap: "R programming environment setup"
 
-library(fpp2)
+library(fpp3)
 library(forecast)
 library(ggplot2)
 library(ggpubr)
@@ -1254,5 +1254,5 @@ where \$k = p + q + \$ (1 if constant included, else 0).
 ## References
 
 -   Mohd Alias Lazim (2013). *Introductory Business Forecasting: A Practical Approach* (3rd ed.). UPENA, UiTM. ISBN: 978-983-3643.
--   Hyndman, R.J. and Athanasopoulos, G. (2018). *Forecasting: Principles and Practice* (2nd ed.). OTexts. Available at <https://otexts.com/fpp2/>.
+-   Hyndman, R.J. and Athanasopoulos, G. (2021). *Forecasting: Principles and Practice* (3rd ed.). OTexts. Available at <https://otexts.com/fpp3/>.
 -   Department of Statistics Malaysia. Industrial Production Index data retrieved from <https://open.dosm.gov.my/data-catalogue>.

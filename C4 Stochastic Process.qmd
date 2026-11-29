@@ -11,7 +11,7 @@ Set up the R programming environment for Chapter 4.
 #| label: setup
 #| tbl-cap: "R programming environment setup"
 
-library(fpp2)
+library(fpp3)
 library(forecast)
 library(ggplot2)
 library(ggpubr)
