@@ -367,17 +367,30 @@ $$
 y_{T+k} = k\phi_0 + y_T + \sum_{j=1}^{k} \varepsilon_{T+j} \tag{13}
 $$
 
-**Expected value** of Equation (13):
+**Expected value** of Equation (13), *given the observed value $y_T$* at the forecast origin:
 
 $$
-E(y_{T+k}) = k\phi_0 + y_T \qquad \text{(not constant — grows with } k\text{)}
+E(y_{T+k} \mid y_T) = k\phi_0 + y_T \qquad \text{(not constant — grows with } k\text{)}
 $$
 
-**Variance** of Equation (13):
+since $y_T$ is already known and $E(\varepsilon_{T+j}) = 0$ for every future shock.
+
+**Variance** of Equation (13), given $y_T$ (this is also the variance of the forecast error):
 
 $$
-\text{Var}(y_{T+k}) = k\,\sigma^2_\varepsilon \qquad \text{(increases without bound as } k \to \infty\text{)}
+\text{Var}(y_{T+k} \mid y_T) = k\,\sigma^2_\varepsilon \qquad \text{(increases without bound as } k \to \infty\text{)}
 $$
+
+since the $k$ future shocks are uncorrelated, each contributing $\sigma^2_\varepsilon$.
+
+::: callout-note
+**Why does the forecast start from $y_T$ and not from a fixed mean $\mu$?**
+
+1.  **At the forecast origin, $y_T$ is already observed.** Given the data up to time $T$, $y_T$ is a known number, not a random variable, so its expected value is itself: $E(y_T \mid y_T) = y_T$. That is why $y_T$ passes through the expectation of Equation (13) unchanged, while the future shocks, which have mean zero, drop out.
+2.  **A random walk has no fixed mean to return to.** In the stationary case (Equation 2) the mean $\mu = \phi_0$ is the same at every time point, so the best forecast at *any* horizon is $\mu$. For the stationary AR(1) the forecast is $E(y_{T+k} \mid y_T) = \mu + \phi_1^{\,k}(y_T - \mu)$, which moves towards $\mu$ because $\phi_1^{\,k} \to 0$. For the random walk $\phi_1 = 1$, so $\phi_1^{\,k} = 1$: the influence of $y_T$ never fades and there is no $\mu$ to be pulled towards.
+3.  **Shocks are permanent.** By repeated substitution, $y_t = y_0 + t\phi_0 + \sum_{j=1}^{t}\varepsilon_j$. Every past shock is fully built into the current level and is never forgotten, so $y_T$ summarises the whole history. Unconditionally, $E(y_t) = y_0 + t\phi_0$ and $\text{Var}(y_t) = t\,\sigma^2_\varepsilon$; both depend on $t$, so there is no constant mean or variance (non-stationary).
+4.  **Special case: no drift ($\phi_0 = 0$).** The forecast is $y_T$ at every horizon (the naïve forecast), but the variance $k\sigma^2_\varepsilon$ still grows with $k$.
+:::
 
 Key implications of non-stationarity:
 

@@ -727,14 +727,35 @@ y_{T+3} = 3\phi_0 + y_T + \sum_{k=1}^{3} \varepsilon_{T+k} \tag{12}
 <p><span class="math display">\[
 y_{T+k} = k\phi_0 + y_T + \sum_{j=1}^{k} \varepsilon_{T+j} \tag{13}
 \]</span></p>
-<p><strong>Expected value</strong> of Equation (13):</p>
+<p><strong>Expected value</strong> of Equation (13), <em>given the observed value <span class="math inline">\(y_T\)</span></em> at the forecast origin:</p>
 <p><span class="math display">\[
-E(y_{T+k}) = k\phi_0 + y_T \qquad \text{(not constant — grows with } k\text{)}
+E(y_{T+k} \mid y_T) = k\phi_0 + y_T \qquad \text{(not constant — grows with } k\text{)}
 \]</span></p>
-<p><strong>Variance</strong> of Equation (13):</p>
+<p>since <span class="math inline">\(y_T\)</span> is already known and <span class="math inline">\(E(\varepsilon_{T+j}) = 0\)</span> for every future shock.</p>
+<p><strong>Variance</strong> of Equation (13), given <span class="math inline">\(y_T\)</span> (this is also the variance of the forecast error):</p>
 <p><span class="math display">\[
-\text{Var}(y_{T+k}) = k\,\sigma^2_\varepsilon \qquad \text{(increases without bound as } k \to \infty\text{)}
+\text{Var}(y_{T+k} \mid y_T) = k\,\sigma^2_\varepsilon \qquad \text{(increases without bound as } k \to \infty\text{)}
 \]</span></p>
+<p>since the <span class="math inline">\(k\)</span> future shocks are uncorrelated, each contributing <span class="math inline">\(\sigma^2_\varepsilon\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Why does the forecast start from <span class="math inline">\(y_T\)</span> and not from a fixed mean <span class="math inline">\(\mu\)</span>?</strong></p>
+<ol type="1">
+<li><strong>At the forecast origin, <span class="math inline">\(y_T\)</span> is already observed.</strong> Given the data up to time <span class="math inline">\(T\)</span>, <span class="math inline">\(y_T\)</span> is a known number, not a random variable, so its expected value is itself: <span class="math inline">\(E(y_T \mid y_T) = y_T\)</span>. That is why <span class="math inline">\(y_T\)</span> passes through the expectation of Equation (13) unchanged, while the future shocks, which have mean zero, drop out.</li>
+<li><strong>A random walk has no fixed mean to return to.</strong> In the stationary case (Equation 2) the mean <span class="math inline">\(\mu = \phi_0\)</span> is the same at every time point, so the best forecast at <em>any</em> horizon is <span class="math inline">\(\mu\)</span>. For the stationary AR(1) the forecast is <span class="math inline">\(E(y_{T+k} \mid y_T) = \mu + \phi_1^{\,k}(y_T - \mu)\)</span>, which moves towards <span class="math inline">\(\mu\)</span> because <span class="math inline">\(\phi_1^{\,k} \to 0\)</span>. For the random walk <span class="math inline">\(\phi_1 = 1\)</span>, so <span class="math inline">\(\phi_1^{\,k} = 1\)</span>: the influence of <span class="math inline">\(y_T\)</span> never fades and there is no <span class="math inline">\(\mu\)</span> to be pulled towards.</li>
+<li><strong>Shocks are permanent.</strong> By repeated substitution, <span class="math inline">\(y_t = y_0 + t\phi_0 + \sum_{j=1}^{t}\varepsilon_j\)</span>. Every past shock is fully built into the current level and is never forgotten, so <span class="math inline">\(y_T\)</span> summarises the whole history. Unconditionally, <span class="math inline">\(E(y_t) = y_0 + t\phi_0\)</span> and <span class="math inline">\(\text{Var}(y_t) = t\,\sigma^2_\varepsilon\)</span>; both depend on <span class="math inline">\(t\)</span>, so there is no constant mean or variance (non-stationary).</li>
+<li><strong>Special case: no drift (<span class="math inline">\(\phi_0 = 0\)</span>).</strong> The forecast is <span class="math inline">\(y_T\)</span> at every horizon (the naïve forecast), but the variance <span class="math inline">\(k\sigma^2_\varepsilon\)</span> still grows with <span class="math inline">\(k\)</span>.</li>
+</ol>
+</div>
+</div>
 <p>Key implications of non-stationarity:</p>
 <ul>
 <li>The variance grows linearly with forecast horizon <span class="math inline">\(k\)</span>.</li>
