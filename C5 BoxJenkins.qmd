@@ -851,7 +851,7 @@ The model with the lowest AIC/BIC is normally preferred. Here the three models a
 
 -   It is the model **identified from the ACF and PACF** in Stage 1, so carrying it through validation and forecasting shows the complete Box-Jenkins procedure from start to finish.
 -   The differences in AIC and BIC are small, and the alternatives do not forecast meaningfully better: on the evaluation set the three models have similar errors (see @tbl-candidate-models in the "Read further" box below).
--   It passes the residual check: the Ljung-Box test and the residual ACF below show that its residuals behave like white noise.
+-   At 20 lags it passes the residual check: the Ljung-Box test and the residual ACF below show that its residuals behave like white noise. This verdict is sensitive to the number of lags (see the box on Ljung-Box lags in the SARIMA section).
 
 In practice a simpler model such as ARIMA(1,1,0) would be just as defensible. Whichever model is chosen, state the reason openly instead of leaving the choice to AIC alone.
 :::
@@ -925,7 +925,7 @@ knitr::kable(cand_tbl, digits = c(0, 1, 1, 3, 1),
 
 **How to read the table.** Lower AICc, BIC and test RMSE are better. A Ljung-Box $p$-value above 0.05 means the residuals look like white noise.
 
--   **The residual check cannot separate the models.** Every candidate passes the Ljung-Box test ($p > 0.05$).
+-   **The residual check cannot separate the models.** Every candidate passes the Ljung-Box test at 20 lags ($p > 0.05$).
 -   **AICc and BIC disagree.** AICc favours the largest automatic model, whereas BIC, which penalises extra parameters more heavily, favours the simplest one, the random walk ARIMA(0,1,0).
 -   **The best in-sample fit is not the best forecaster.** The automatic full search has the lowest AICc but by far the worst test RMSE (about 214, against roughly 97–104 for every other model).
 -   **Extra terms buy very little.** The random walk, with no estimated parameters, forecasts about as well as the ARIMA(2,1,1) suggested by the ACF/PACF. On this series, the ACF/PACF suggestion is a sensible starting point but not clearly better than its simpler neighbours.
@@ -1314,6 +1314,55 @@ Both are approximately $\chi^2$ distributed with $(h - p - q)$ degrees of freedo
 
 -   General rule: use $h = \sqrt{n}$ (e.g., $n=100 \Rightarrow h=10$)
 -   Seasonal models: use $h = 2m$ where $m$ is the seasonal period (e.g., monthly $m=12 \Rightarrow h=24$)
+
+::: {.callout-tip collapse="true"}
+### Read further: how many lags should the Ljung-Box test use? (click to expand)
+
+The Ljung-Box verdict can change with $h$, so choose $h$ **before** looking at the $p$-value. A widely used guideline (Hyndman and Athanasopoulos) is:
+
+| Data | Lags $h$ | Upper limit |
+|:---|:---:|:---:|
+| Non-seasonal | 10 | $h \le T/5$ |
+| Seasonal, period $m$ | $2m$ (24 for monthly data) | $h \le T/5$ |
+
+where $T$ is the number of observations used to fit the model. If the rule gives a value above $T/5$, use $T/5$. The $h = \sqrt{n}$ rule above is another common choice.
+
+-   **Degrees of freedom.** Set `fitdf` to the number of estimated ARMA terms ($p + q + P + Q$). The test has $h - \text{fitdf}$ degrees of freedom, so $h$ must be larger than that.
+-   **Too few lags** can miss autocorrelation at longer lags, especially at seasonal lags. **Too many lags** dilute the test and lower its power.
+-   **Check robustness.** Run the test at two or three values of $h$. If the decision does not change, it can be trusted. If it flips, the residuals may still contain some autocorrelation, so look at the residual ACF and consider a neighbouring model.
+
+The table shows how much this matters for the models in this chapter. The S&P series has $T = 152$ (limit 30); the seasonal series has $T = 82$ (limit 16).
+
+```{r}
+#| label: tbl-lb-lag-sensitivity
+#| tbl-cap: "Ljung-Box p-value at different numbers of lags"
+#| echo: true
+
+lb_at <- function(res, fitdf, lags)
+  sapply(lags, function(h) Box.test(res, lag = h, type = "Ljung-Box", fitdf = fitdf)$p.value)
+
+lb_sens <- rbind(
+  data.frame(Model = "ARIMA(2,1,1), S&P 500", h = c(10, 20, 30),
+             p = lb_at(resid211$.resid, 3, c(10, 20, 30))),
+  data.frame(Model = "SARIMA(1,1,1)(1,1,1)[12]", h = c(12, 16, 24),
+             p = lb_at(residuals(smodel1)$.resid, 4, c(12, 16, 24))),
+  data.frame(Model = "SARIMA(2,1,2)(1,1,1)[12]", h = c(12, 16, 24),
+             p = lb_at(residuals(smodel2)$.resid, 6, c(12, 16, 24))),
+  data.frame(Model = "SARIMA(1,1,0)(1,1,1)[12]", h = c(12, 16, 24),
+             p = lb_at(residuals(smodel3)$.resid, 3, c(12, 16, 24)))
+)
+lb_sens$Conclusion <- ifelse(lb_sens$p > 0.05, "White noise", "Not white noise")
+
+knitr::kable(lb_sens, digits = 3, row.names = FALSE,
+             col.names = c("Model", "Lags h", "p-value", "Conclusion"))
+```
+
+-   **ARIMA(2,1,1) on the S&P series** is rejected at $h = 10$ but not at $h = 20$ or $h = 30$. The chapter uses $h = 20$.
+-   **SARIMA(1,1,0)(1,1,1)** passes at $h = 24$ (the $2m$ setting used in this chapter) but is rejected at $h = 12$ and $h = 16$, and $h = 16$ is the $T/5$ limit here. Its "white noise" verdict is therefore fragile.
+-   **The other two seasonal models** give the same verdict at every lag setting.
+
+A decision that holds at several values of $h$ is much more convincing than one that holds at a single value, so report the lags used and, where the verdict is borderline, say so.
+:::
 
 ```{r}
 #| label: ljungbox-sarima
