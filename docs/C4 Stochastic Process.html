@@ -738,22 +738,100 @@ E(y_{T+k} \mid y_T) = k\phi_0 + y_T \qquad \text{(not constant — grows with } 
 \]</span></p>
 <p>since the <span class="math inline">\(k\)</span> future shocks are uncorrelated, each contributing <span class="math inline">\(\sigma^2_\varepsilon\)</span>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+Why does the forecast start from <span class="math inline">\(y_T\)</span> and not from a fixed mean <span class="math inline">\(\mu\)</span>? (click to expand)
 </div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>Why does the forecast start from <span class="math inline">\(y_T\)</span> and not from a fixed mean <span class="math inline">\(\mu\)</span>?</strong></p>
 <ol type="1">
 <li><strong>At the forecast origin, <span class="math inline">\(y_T\)</span> is already observed.</strong> Given the data up to time <span class="math inline">\(T\)</span>, <span class="math inline">\(y_T\)</span> is a known number, not a random variable, so its expected value is itself: <span class="math inline">\(E(y_T \mid y_T) = y_T\)</span>. That is why <span class="math inline">\(y_T\)</span> passes through the expectation of Equation (13) unchanged, while the future shocks, which have mean zero, drop out.</li>
 <li><strong>A random walk has no fixed mean to return to.</strong> In the stationary case (Equation 2) the mean <span class="math inline">\(\mu = \phi_0\)</span> is the same at every time point, so the best forecast at <em>any</em> horizon is <span class="math inline">\(\mu\)</span>. For the stationary AR(1) the forecast is <span class="math inline">\(E(y_{T+k} \mid y_T) = \mu + \phi_1^{\,k}(y_T - \mu)\)</span>, which moves towards <span class="math inline">\(\mu\)</span> because <span class="math inline">\(\phi_1^{\,k} \to 0\)</span>. For the random walk <span class="math inline">\(\phi_1 = 1\)</span>, so <span class="math inline">\(\phi_1^{\,k} = 1\)</span>: the influence of <span class="math inline">\(y_T\)</span> never fades and there is no <span class="math inline">\(\mu\)</span> to be pulled towards.</li>
 <li><strong>Shocks are permanent.</strong> By repeated substitution, <span class="math inline">\(y_t = y_0 + t\phi_0 + \sum_{j=1}^{t}\varepsilon_j\)</span>. Every past shock is fully built into the current level and is never forgotten, so <span class="math inline">\(y_T\)</span> summarises the whole history. Unconditionally, <span class="math inline">\(E(y_t) = y_0 + t\phi_0\)</span> and <span class="math inline">\(\text{Var}(y_t) = t\,\sigma^2_\varepsilon\)</span>; both depend on <span class="math inline">\(t\)</span>, so there is no constant mean or variance (non-stationary).</li>
 <li><strong>Special case: no drift (<span class="math inline">\(\phi_0 = 0\)</span>).</strong> The forecast is <span class="math inline">\(y_T\)</span> at every horizon (the naïve forecast), but the variance <span class="math inline">\(k\sigma^2_\varepsilon\)</span> still grows with <span class="math inline">\(k\)</span>.</li>
 </ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+In plain words: “expected value given <span class="math inline">\(y_T\)</span>”, random walk with drift (click to expand)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Meaning.</strong> The <em>expected value</em> is the average outcome if the future could be replayed many times. <em>Given <span class="math inline">\(y_T\)</span></em> means we start from today’s value, which is already known. So <span class="math inline">\(E(y_{T+k} \mid y_T)\)</span> is <strong>the best average guess for a future value, using what we know today</strong>.</p>
+<p><strong>Savings analogy.</strong> Your savings are RM 10,000 today, and you add about RM 500 a month on average, but each month’s actual amount wobbles up or down at random.</p>
+<ul>
+<li><strong>In 6 months:</strong> start from the RM 10,000 you actually have and add 6 × RM 500 = RM 3,000. The best guess is RM 13,000. The random wobbles average out to zero, so they do not change the guess. This is the formula <span class="math inline">\(E(y_{T+k} \mid y_T) = y_T + k\phi_0\)</span>.</li>
+<li><strong>Why <span class="math inline">\(E(y_T) = y_T\)</span>:</strong> today’s balance is on your bank statement, so there is no uncertainty about it. The expected value of a known number is the number itself.</li>
+<li><strong>The variance:</strong> the expected value is only the centre of the guess. Each month adds its own wobble and the wobbles pile up, so you are fairly sure after 1 month and much less sure after 50. That is why <span class="math inline">\(k\sigma^2_\varepsilon\)</span> grows with <span class="math inline">\(k\)</span>.</li>
+</ul>
+<p><strong>Why not a fixed mean <span class="math inline">\(\mu\)</span>?</strong> A stationary series is like a thermostat: it keeps returning to a set point, so the far-future guess is that set point. A random walk is like someone walking with no home to return to: every step starts from where they are now, so the guess starts from <span class="math inline">\(y_T\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+In plain words: random walk without drift, <span class="math inline">\(\phi_0 = 0\)</span> (click to expand)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Without drift the series has <strong>no built-in direction</strong>: <span class="math inline">\(y_t = y_{t-1} + \varepsilon_t\)</span>.</p>
+<p><strong>Savings analogy.</strong> Your savings are RM 10,000 today, with no regular top-up. Each month the balance moves up or down by a random amount, like a coin flip, with no tendency either way.</p>
+<ul>
+<li><strong>In 6 months, or in 50 months:</strong> the ups and downs cancel on average, so the best guess is still <strong>RM 10,000</strong>. In symbols, <span class="math inline">\(E(y_{T+k} \mid y_T) = y_T\)</span> at every horizon. This is the <em>naïve forecast</em>: the future will be the same as today.</li>
+<li><strong>The guess is flat, but your confidence is not.</strong> The wobbles pile up and are never undone. After 1 month you could be a little above or below RM 10,000; after 50 months you could be far above or far below. The variance <span class="math inline">\(k\sigma^2_\varepsilon\)</span> still grows with <span class="math inline">\(k\)</span>.</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Without drift</th>
+<th>With drift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Direction</td>
+<td>None</td>
+<td>Steady push (<span class="math inline">\(\phi_0\)</span> per step)</td>
+</tr>
+<tr class="even">
+<td>Best guess <span class="math inline">\(k\)</span> steps ahead</td>
+<td><span class="math inline">\(y_T\)</span> (flat)</td>
+<td><span class="math inline">\(y_T + k\phi_0\)</span> (rising or falling)</td>
+</tr>
+<tr class="odd">
+<td>Spread of outcomes</td>
+<td><span class="math inline">\(k\sigma^2_\varepsilon\)</span></td>
+<td><span class="math inline">\(k\sigma^2_\varepsilon\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The forecast is flat, but the series is still <strong>non-stationary</strong>: the variance keeps growing and the level can wander anywhere.</p>
+</div>
 </div>
 </div>
 <p>Key implications of non-stationarity:</p>
@@ -1433,9 +1511,9 @@ Note
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Error Term</strong></td>
-<td style="text-align: center;"><span class="math inline">\(\varepsilon_t \sim N(0, \sigma_{\varepsilon_t})\)</span></td>
-<td style="text-align: center;"><span class="math inline">\(\varepsilon_t \sim N(0, \sigma_{\varepsilon_t})\)</span></td>
-<td style="text-align: center;"><span class="math inline">\(\varepsilon_t \sim N(0, \sigma_{\varepsilon_t})\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\varepsilon_t \sim N(0, \sigma^2_\varepsilon)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\varepsilon_t \sim N(0, \sigma^2_\varepsilon)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\varepsilon_t \sim N(0, \sigma^2_\varepsilon)\)</span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Mean</strong></td>

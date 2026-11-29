@@ -383,13 +383,46 @@ $$
 
 since the $k$ future shocks are uncorrelated, each contributing $\sigma^2_\varepsilon$.
 
-::: callout-note
-**Why does the forecast start from $y_T$ and not from a fixed mean $\mu$?**
+::: {.callout-note collapse="true"}
+## Why does the forecast start from $y_T$ and not from a fixed mean $\mu$? (click to expand)
 
 1.  **At the forecast origin, $y_T$ is already observed.** Given the data up to time $T$, $y_T$ is a known number, not a random variable, so its expected value is itself: $E(y_T \mid y_T) = y_T$. That is why $y_T$ passes through the expectation of Equation (13) unchanged, while the future shocks, which have mean zero, drop out.
 2.  **A random walk has no fixed mean to return to.** In the stationary case (Equation 2) the mean $\mu = \phi_0$ is the same at every time point, so the best forecast at *any* horizon is $\mu$. For the stationary AR(1) the forecast is $E(y_{T+k} \mid y_T) = \mu + \phi_1^{\,k}(y_T - \mu)$, which moves towards $\mu$ because $\phi_1^{\,k} \to 0$. For the random walk $\phi_1 = 1$, so $\phi_1^{\,k} = 1$: the influence of $y_T$ never fades and there is no $\mu$ to be pulled towards.
 3.  **Shocks are permanent.** By repeated substitution, $y_t = y_0 + t\phi_0 + \sum_{j=1}^{t}\varepsilon_j$. Every past shock is fully built into the current level and is never forgotten, so $y_T$ summarises the whole history. Unconditionally, $E(y_t) = y_0 + t\phi_0$ and $\text{Var}(y_t) = t\,\sigma^2_\varepsilon$; both depend on $t$, so there is no constant mean or variance (non-stationary).
 4.  **Special case: no drift ($\phi_0 = 0$).** The forecast is $y_T$ at every horizon (the naïve forecast), but the variance $k\sigma^2_\varepsilon$ still grows with $k$.
+:::
+
+::: {.callout-tip collapse="true"}
+## In plain words: "expected value given $y_T$", random walk with drift (click to expand)
+
+**Meaning.** The *expected value* is the average outcome if the future could be replayed many times. *Given $y_T$* means we start from today's value, which is already known. So $E(y_{T+k} \mid y_T)$ is **the best average guess for a future value, using what we know today**.
+
+**Savings analogy.** Your savings are RM 10,000 today, and you add about RM 500 a month on average, but each month's actual amount wobbles up or down at random.
+
+-   **In 6 months:** start from the RM 10,000 you actually have and add 6 × RM 500 = RM 3,000. The best guess is RM 13,000. The random wobbles average out to zero, so they do not change the guess. This is the formula $E(y_{T+k} \mid y_T) = y_T + k\phi_0$.
+-   **Why $E(y_T) = y_T$:** today's balance is on your bank statement, so there is no uncertainty about it. The expected value of a known number is the number itself.
+-   **The variance:** the expected value is only the centre of the guess. Each month adds its own wobble and the wobbles pile up, so you are fairly sure after 1 month and much less sure after 50. That is why $k\sigma^2_\varepsilon$ grows with $k$.
+
+**Why not a fixed mean $\mu$?** A stationary series is like a thermostat: it keeps returning to a set point, so the far-future guess is that set point. A random walk is like someone walking with no home to return to: every step starts from where they are now, so the guess starts from $y_T$.
+:::
+
+::: {.callout-tip collapse="true"}
+## In plain words: random walk without drift, $\phi_0 = 0$ (click to expand)
+
+Without drift the series has **no built-in direction**: $y_t = y_{t-1} + \varepsilon_t$.
+
+**Savings analogy.** Your savings are RM 10,000 today, with no regular top-up. Each month the balance moves up or down by a random amount, like a coin flip, with no tendency either way.
+
+-   **In 6 months, or in 50 months:** the ups and downs cancel on average, so the best guess is still **RM 10,000**. In symbols, $E(y_{T+k} \mid y_T) = y_T$ at every horizon. This is the *naïve forecast*: the future will be the same as today.
+-   **The guess is flat, but your confidence is not.** The wobbles pile up and are never undone. After 1 month you could be a little above or below RM 10,000; after 50 months you could be far above or far below. The variance $k\sigma^2_\varepsilon$ still grows with $k$.
+
+| | Without drift | With drift |
+|---|---|---|
+| Direction | None | Steady push ($\phi_0$ per step) |
+| Best guess $k$ steps ahead | $y_T$ (flat) | $y_T + k\phi_0$ (rising or falling) |
+| Spread of outcomes | $k\sigma^2_\varepsilon$ | $k\sigma^2_\varepsilon$ |
+
+The forecast is flat, but the series is still **non-stationary**: the variance keeps growing and the level can wander anywhere.
 :::
 
 Key implications of non-stationarity:
@@ -794,7 +827,7 @@ The table below provides a side-by-side comparison of the three stochastic proce
 | Feature | Random Process | AR(1) | Random Walk |
 |:---|:--:|:--:|:--:|
 | **Model Form** | $Y_t = \phi_0 + \varepsilon_t$ | $Y_t = \phi_0 + \phi_1 Y_{t-1} + \varepsilon_t$ | $Y_t = Y_{t-1} + \varepsilon_t$ |
-| **Error Term** | $\varepsilon_t \sim N(0, \sigma_{\varepsilon_t})$ | $\varepsilon_t \sim N(0, \sigma_{\varepsilon_t})$ | $\varepsilon_t \sim N(0, \sigma_{\varepsilon_t})$ |
+| **Error Term** | $\varepsilon_t \sim N(0, \sigma^2_\varepsilon)$ | $\varepsilon_t \sim N(0, \sigma^2_\varepsilon)$ | $\varepsilon_t \sim N(0, \sigma^2_\varepsilon)$ |
 | **Mean** | $E(Y_t) = \phi_0$ | $E(Y_t) = \dfrac{\phi_0}{1 - \phi_1}$ | $k\phi_0 + Y_t$ |
 | **Variance** | Constant $(\sigma^2)$ | Constant if $|\phi_1| < 1$, $\;\dfrac{\sigma^2}{1 - \phi_1^2}$ | Not constant, $\;k\sigma^2_{\varepsilon_t}$ |
 | **Stationary** | Stationary | Stationary if $|\phi_1| < 1$ | Not stationary |
