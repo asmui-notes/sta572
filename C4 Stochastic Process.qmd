@@ -891,6 +891,47 @@ $$
 **Exercise:** Verify that $(1-B)^2 y_t \neq (1 - B^2) y_t$ by expanding both sides.
 :::
 
+::: {.callout-tip collapse="true"}
+## Solution to the exercise
+
+**Left side: $(1-B)^2 y_t$.** Expand the square, then use $B^k y_t = y_{t-k}$:
+
+$$
+\begin{aligned}
+(1-B)^2 y_t &= (1 - 2B + B^2)\,y_t \\
+&= y_t - 2By_t + B^2 y_t \\
+&= y_t - 2y_{t-1} + y_{t-2}
+\end{aligned}
+$$
+
+**Right side: $(1-B^2)\,y_t$.**
+
+$$
+(1-B^2)\,y_t = y_t - B^2 y_t = y_t - y_{t-2}
+$$
+
+**Compare.** Subtract one from the other:
+
+$$
+\begin{aligned}
+(y_t - 2y_{t-1} + y_{t-2}) - (y_t - y_{t-2}) &= -2y_{t-1} + 2y_{t-2} \\
+&= -2\,(y_{t-1} - y_{t-2}) \\
+&= -2\,\Delta y_{t-1}
+\end{aligned}
+$$
+
+This is zero only when $y_{t-1}=y_{t-2}$, so in general the two sides are **not** equal.
+
+**Numeric check.** Take $y_{t-2}=10,\ y_{t-1}=13,\ y_t=19$:
+
+| Expression | Calculation | Value |
+|:---|:---|---:|
+| $(1-B)^2 y_t$ | $19 - 2(13) + 10$ | $3$ |
+| $(1-B^2)\,y_t$ | $19 - 10$ | $9$ |
+
+**Why they differ.** $(1-B)^2$ means apply the difference $(1-B)$ **twice**, which is the second-order difference $\Delta^2 y_t$. $(1-B^2)$ means subtract the value two steps back, which is the lag-2 difference $\Delta_2 y_t$. The mistake to avoid is treating the square as if $(a-b)^2 = a^2-b^2$. The missing middle term $-2B$ is what separates them.
+:::
+
 ### Summary of Backward Shift Notation
 
 | Operation                       |            Expression            |

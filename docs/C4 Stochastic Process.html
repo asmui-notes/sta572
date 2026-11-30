@@ -1497,6 +1497,65 @@ Tip
 <p><strong>Exercise:</strong> Verify that <span class="math inline">\((1-B)^2 y_t \neq (1 - B^2) y_t\)</span> by expanding both sides.</p>
 </div>
 </div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to the exercise
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Left side: <span class="math inline">\((1-B)^2 y_t\)</span>.</strong> Expand the square, then use <span class="math inline">\(B^k y_t = y_{t-k}\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+(1-B)^2 y_t &amp;= (1 - 2B + B^2)\,y_t \\
+&amp;= y_t - 2By_t + B^2 y_t \\
+&amp;= y_t - 2y_{t-1} + y_{t-2}
+\end{aligned}
+\]</span></p>
+<p><strong>Right side: <span class="math inline">\((1-B^2)\,y_t\)</span>.</strong></p>
+<p><span class="math display">\[
+(1-B^2)\,y_t = y_t - B^2 y_t = y_t - y_{t-2}
+\]</span></p>
+<p><strong>Compare.</strong> Subtract one from the other:</p>
+<p><span class="math display">\[
+\begin{aligned}
+(y_t - 2y_{t-1} + y_{t-2}) - (y_t - y_{t-2}) &amp;= -2y_{t-1} + 2y_{t-2} \\
+&amp;= -2\,(y_{t-1} - y_{t-2}) \\
+&amp;= -2\,\Delta y_{t-1}
+\end{aligned}
+\]</span></p>
+<p>This is zero only when <span class="math inline">\(y_{t-1}=y_{t-2}\)</span>, so in general the two sides are <strong>not</strong> equal.</p>
+<p><strong>Numeric check.</strong> Take <span class="math inline">\(y_{t-2}=10,\ y_{t-1}=13,\ y_t=19\)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Expression</th>
+<th style="text-align: left;">Calculation</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\((1-B)^2 y_t\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(19 - 2(13) + 10\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(3\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\((1-B^2)\,y_t\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(19 - 10\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(9\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why they differ.</strong> <span class="math inline">\((1-B)^2\)</span> means apply the difference <span class="math inline">\((1-B)\)</span> <strong>twice</strong>, which is the second-order difference <span class="math inline">\(\Delta^2 y_t\)</span>. <span class="math inline">\((1-B^2)\)</span> means subtract the value two steps back, which is the lag-2 difference <span class="math inline">\(\Delta_2 y_t\)</span>. The mistake to avoid is treating the square as if <span class="math inline">\((a-b)^2 = a^2-b^2\)</span>. The missing middle term <span class="math inline">\(-2B\)</span> is what separates them.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="summary-of-backward-shift-notation" class="level3" data-number="4.6.3">
 <h3 data-number="4.6.3" class="anchored" data-anchor-id="summary-of-backward-shift-notation"><span class="header-section-number">4.6.3</span> Summary of Backward Shift Notation</h3>
