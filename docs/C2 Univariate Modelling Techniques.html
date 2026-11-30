@@ -279,6 +279,11 @@ window.Quarto = {
 
 
 
+<style>
+/* A display equation that is still wider than the text column scrolls inside it,
+   instead of running underneath the table of contents */
+mjx-container[display="true"] { max-width: 100%; min-width: 0 !important; overflow-x: auto; overflow-y: hidden; }
+</style>
 <section id="univariate-modelling-techniques" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Univariate Modelling Techniques</h1>
 <p>Set up the R programming environment for Chapter 2.</p>
@@ -960,9 +965,19 @@ Important
 <p><span class="math display">\[F_{t+1} = \alpha y_t + \alpha(1-\alpha)y_{t-1} + (1-\alpha)^2\left[\alpha y_{t-2} + (1-\alpha)F_{t-2}\right]\]</span></p>
 <p><span class="math display">\[F_{t+1} = \alpha y_t + \alpha(1-\alpha)y_{t-1} + \alpha(1-\alpha)^2 y_{t-2} + (1-\alpha)^3 F_{t-2}\]</span></p>
 <p>Continuing the recursive substitution for <span class="math inline">\(F_{t-2},\ F_{t-3}\)</span> and so forth yields the <strong>final weighted average form</strong>:</p>
-<p><span class="math display">\[F_{t+1} = \alpha y_t + \alpha(1-\alpha)y_{t-1} + \alpha(1-\alpha)^2 y_{t-2} + \cdots + \alpha(1-\alpha)^{t-1}y_1 + (1-\alpha)^t F_1\]</span></p>
+<p><span class="math display">\[
+\begin{aligned}
+F_{t+1} &amp;= \alpha y_t + \alpha(1-\alpha)y_{t-1} + \alpha(1-\alpha)^2 y_{t-2} + \cdots \\
+&amp;\quad + \alpha(1-\alpha)^{t-1}y_1 + (1-\alpha)^t F_1
+\end{aligned}
+\]</span></p>
 <p>This shows that <span class="math inline">\(F_{t+1}\)</span> is a <strong>weighted average</strong> of all past observations <span class="math inline">\(y_t, y_{t-1}, y_{t-2}, \ldots, y_1\)</span> with respective weights:</p>
-<p><span class="math display">\[\alpha,\quad \alpha(1-\alpha),\quad \alpha(1-\alpha)^2,\quad \alpha(1-\alpha)^3,\quad \ldots,\quad \alpha(1-\alpha)^{t-1},\quad (1-\alpha)^t\]</span></p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\alpha,\quad \alpha(1-\alpha),\quad \alpha(1-\alpha)^2,\quad \alpha(1-\alpha)^3,\quad \ldots, \\
+&amp;\alpha(1-\alpha)^{t-1},\quad (1-\alpha)^t
+\end{aligned}
+\]</span></p>
 <p>The weights <strong>decrease exponentially</strong> as we move further into the past — this is the <strong>damping</strong> effect. The most recent observation <span class="math inline">\(y_t\)</span> provides the <strong>largest</strong> contribution; successive earlier observations provide smaller and smaller contributions.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
