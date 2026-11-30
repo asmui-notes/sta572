@@ -1195,6 +1195,108 @@ Solution to the exercise
 </div>
 </div>
 </div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Extra exercise:</strong> Now add a random error to the quadratic trend, <span class="math inline">\(y_t = \alpha + \beta_1 t + \beta_2 t^2 + \varepsilon_t\)</span>, where <span class="math inline">\(\varepsilon_t\)</span> is white noise with <span class="math inline">\(E(\varepsilon_t)=0\)</span> and <span class="math inline">\(\mathrm{Var}(\varepsilon_t)=\sigma^2_\varepsilon\)</span>. Show that <span class="math inline">\(y_t\)</span> and <span class="math inline">\(\Delta y_t\)</span> do not have a constant mean, but <span class="math inline">\(\Delta^2 y_t\)</span> has a constant mean and a constant variance.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to the extra exercise
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Setup.</strong> Write <span class="math inline">\(y_t = T_t + \varepsilon_t\)</span> with <span class="math inline">\(T_t = \alpha + \beta_1 t + \beta_2 t^2\)</span>. The error is white noise: <span class="math inline">\(E(\varepsilon_t)=0\)</span>, <span class="math inline">\(\mathrm{Var}(\varepsilon_t)=\sigma^2_\varepsilon\)</span>, and <span class="math inline">\(\mathrm{Cov}(\varepsilon_t,\varepsilon_s)=0\)</span> for <span class="math inline">\(t\neq s\)</span>. Stationarity needs a constant mean and a constant variance (and autocovariances that depend only on the lag).</p>
+<p><strong>Step 1: the original series <span class="math inline">\(y_t\)</span>.</strong> The trend <span class="math inline">\(T_t\)</span> is not random, so</p>
+<p><span class="math display">\[
+E(y_t) = \alpha + \beta_1 t + \beta_2 t^2, \qquad \mathrm{Var}(y_t) = \sigma^2_\varepsilon
+\]</span></p>
+<p>The variance is constant, but the mean changes with <span class="math inline">\(t\)</span>. So <span class="math inline">\(y_t\)</span> is <strong>not</strong> stationary.</p>
+<p><strong>Step 2: the first difference.</strong> From the earlier solution, <span class="math inline">\(\Delta T_t = (\beta_1-\beta_2) + 2\beta_2 t\)</span>. Therefore</p>
+<p><span class="math display">\[
+\Delta y_t = \Delta T_t + (\varepsilon_t - \varepsilon_{t-1}) = (\beta_1-\beta_2) + 2\beta_2 t + \varepsilon_t - \varepsilon_{t-1}
+\]</span></p>
+<p><span class="math display">\[
+E(\Delta y_t) = (\beta_1-\beta_2) + 2\beta_2 t, \qquad \mathrm{Var}(\Delta y_t) = \mathrm{Var}(\varepsilon_t) + \mathrm{Var}(\varepsilon_{t-1}) = 2\sigma^2_\varepsilon
+\]</span></p>
+<p>The mean still depends on <span class="math inline">\(t\)</span>, so one difference is <strong>not</strong> enough.</p>
+<p><strong>Step 3: the second difference.</strong> Expand <span class="math inline">\(\Delta^2 y_t = y_t - 2y_{t-1} + y_{t-2}\)</span> and separate the trend from the errors:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\Delta^2 y_t &amp;= \underbrace{(T_t - 2T_{t-1} + T_{t-2})}_{\Delta^2 T_t\,=\,2\beta_2} + \underbrace{(\varepsilon_t - 2\varepsilon_{t-1} + \varepsilon_{t-2})}_{u_t} \\
+&amp;= 2\beta_2 + u_t
+\end{aligned}
+\]</span></p>
+<p>The trend part has become the constant <span class="math inline">\(2\beta_2\)</span>, so only the error part <span class="math inline">\(u_t\)</span> remains random.</p>
+<p><strong>Step 4: the mean.</strong></p>
+<p><span class="math display">\[
+E(\Delta^2 y_t) = 2\beta_2 + E(\varepsilon_t) - 2E(\varepsilon_{t-1}) + E(\varepsilon_{t-2}) = 2\beta_2 + 0 - 0 + 0 = 2\beta_2
+\]</span></p>
+<p>The mean is a constant that does not depend on <span class="math inline">\(t\)</span>.</p>
+<p><strong>Step 5: the variance.</strong> The constant <span class="math inline">\(2\beta_2\)</span> adds no variability, and the three errors are uncorrelated, so their variances add after squaring each coefficient:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\mathrm{Var}(\Delta^2 y_t) &amp;= \mathrm{Var}(u_t) \\
+&amp;= (1)^2\sigma^2_\varepsilon + (-2)^2\sigma^2_\varepsilon + (1)^2\sigma^2_\varepsilon \\
+&amp;= 6\,\sigma^2_\varepsilon
+\end{aligned}
+\]</span></p>
+<p>The variance is a constant that does not depend on <span class="math inline">\(t\)</span>.</p>
+<p><strong>Step 6: the autocovariances.</strong> Only shared errors contribute. For lag 1, <span class="math inline">\(u_t\)</span> and <span class="math inline">\(u_{t-1}\)</span> share <span class="math inline">\(\varepsilon_{t-1}\)</span> (coefficients <span class="math inline">\(-2\)</span> and <span class="math inline">\(1\)</span>) and <span class="math inline">\(\varepsilon_{t-2}\)</span> (coefficients <span class="math inline">\(1\)</span> and <span class="math inline">\(-2\)</span>):</p>
+<p><span class="math display">\[
+\mathrm{Cov}(u_t, u_{t-1}) = (-2)(1)\sigma^2_\varepsilon + (1)(-2)\sigma^2_\varepsilon = -4\,\sigma^2_\varepsilon
+\]</span></p>
+<p>For lag 2, they share only <span class="math inline">\(\varepsilon_{t-2}\)</span> (coefficients <span class="math inline">\(1\)</span> and <span class="math inline">\(1\)</span>), so <span class="math inline">\(\mathrm{Cov}(u_t,u_{t-2})=\sigma^2_\varepsilon\)</span>. For lags 3 and above there are no shared errors, so the covariance is <span class="math inline">\(0\)</span>. None of these depend on <span class="math inline">\(t\)</span>.</p>
+<p><strong>Conclusion.</strong> After two differences, <span class="math inline">\(\Delta^2 y_t\)</span> has constant mean <span class="math inline">\(2\beta_2\)</span>, constant variance <span class="math inline">\(6\sigma^2_\varepsilon\)</span>, and autocovariances that depend only on the lag. It is stationary, so two differences are enough to remove a quadratic trend.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Series</th>
+<th style="text-align: left;">Mean</th>
+<th style="text-align: left;">Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(y_t\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\alpha+\beta_1 t+\beta_2 t^2\)</span> (depends on <span class="math inline">\(t\)</span>)</td>
+<td style="text-align: left;"><span class="math inline">\(\sigma^2_\varepsilon\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\Delta y_t\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((\beta_1-\beta_2)+2\beta_2 t\)</span> (depends on <span class="math inline">\(t\)</span>)</td>
+<td style="text-align: left;"><span class="math inline">\(2\sigma^2_\varepsilon\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\Delta^2 y_t\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(2\beta_2\)</span> (constant)</td>
+<td style="text-align: left;"><span class="math inline">\(6\sigma^2_\varepsilon\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Notice that each difference makes the noise variance larger (<span class="math inline">\(1\to2\to6\)</span> times <span class="math inline">\(\sigma^2_\varepsilon\)</span>). Differencing removes the trend, but it amplifies the noise, so difference only as many times as the trend requires.</p>
+</div>
+</div>
+</div>
 </section>
 </section>
 <section id="differencing-example" class="level3" data-number="4.5.2">

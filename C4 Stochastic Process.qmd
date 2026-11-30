@@ -720,6 +720,85 @@ $$
 The constant $(\beta_1 - \beta_2)$ cancels, the terms in $t$ cancel, and only the $+2\beta_2$ left over from $-(-2\beta_2)$ remains. The second difference is the constant $2\beta_2$.
 :::
 
+::: callout-tip
+**Extra exercise:** Now add a random error to the quadratic trend, $y_t = \alpha + \beta_1 t + \beta_2 t^2 + \varepsilon_t$, where $\varepsilon_t$ is white noise with $E(\varepsilon_t)=0$ and $\mathrm{Var}(\varepsilon_t)=\sigma^2_\varepsilon$. Show that $y_t$ and $\Delta y_t$ do not have a constant mean, but $\Delta^2 y_t$ has a constant mean and a constant variance.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to the extra exercise
+
+**Setup.** Write $y_t = T_t + \varepsilon_t$ with $T_t = \alpha + \beta_1 t + \beta_2 t^2$. The error is white noise: $E(\varepsilon_t)=0$, $\mathrm{Var}(\varepsilon_t)=\sigma^2_\varepsilon$, and $\mathrm{Cov}(\varepsilon_t,\varepsilon_s)=0$ for $t\neq s$. Stationarity needs a constant mean and a constant variance (and autocovariances that depend only on the lag).
+
+**Step 1: the original series $y_t$.** The trend $T_t$ is not random, so
+
+$$
+E(y_t) = \alpha + \beta_1 t + \beta_2 t^2, \qquad \mathrm{Var}(y_t) = \sigma^2_\varepsilon
+$$
+
+The variance is constant, but the mean changes with $t$. So $y_t$ is **not** stationary.
+
+**Step 2: the first difference.** From the earlier solution, $\Delta T_t = (\beta_1-\beta_2) + 2\beta_2 t$. Therefore
+
+$$
+\Delta y_t = \Delta T_t + (\varepsilon_t - \varepsilon_{t-1}) = (\beta_1-\beta_2) + 2\beta_2 t + \varepsilon_t - \varepsilon_{t-1}
+$$
+
+$$
+E(\Delta y_t) = (\beta_1-\beta_2) + 2\beta_2 t, \qquad \mathrm{Var}(\Delta y_t) = \mathrm{Var}(\varepsilon_t) + \mathrm{Var}(\varepsilon_{t-1}) = 2\sigma^2_\varepsilon
+$$
+
+The mean still depends on $t$, so one difference is **not** enough.
+
+**Step 3: the second difference.** Expand $\Delta^2 y_t = y_t - 2y_{t-1} + y_{t-2}$ and separate the trend from the errors:
+
+$$
+\begin{aligned}
+\Delta^2 y_t &= \underbrace{(T_t - 2T_{t-1} + T_{t-2})}_{\Delta^2 T_t\,=\,2\beta_2} + \underbrace{(\varepsilon_t - 2\varepsilon_{t-1} + \varepsilon_{t-2})}_{u_t} \\
+&= 2\beta_2 + u_t
+\end{aligned}
+$$
+
+The trend part has become the constant $2\beta_2$, so only the error part $u_t$ remains random.
+
+**Step 4: the mean.**
+
+$$
+E(\Delta^2 y_t) = 2\beta_2 + E(\varepsilon_t) - 2E(\varepsilon_{t-1}) + E(\varepsilon_{t-2}) = 2\beta_2 + 0 - 0 + 0 = 2\beta_2
+$$
+
+The mean is a constant that does not depend on $t$.
+
+**Step 5: the variance.** The constant $2\beta_2$ adds no variability, and the three errors are uncorrelated, so their variances add after squaring each coefficient:
+
+$$
+\begin{aligned}
+\mathrm{Var}(\Delta^2 y_t) &= \mathrm{Var}(u_t) \\
+&= (1)^2\sigma^2_\varepsilon + (-2)^2\sigma^2_\varepsilon + (1)^2\sigma^2_\varepsilon \\
+&= 6\,\sigma^2_\varepsilon
+\end{aligned}
+$$
+
+The variance is a constant that does not depend on $t$.
+
+**Step 6: the autocovariances.** Only shared errors contribute. For lag 1, $u_t$ and $u_{t-1}$ share $\varepsilon_{t-1}$ (coefficients $-2$ and $1$) and $\varepsilon_{t-2}$ (coefficients $1$ and $-2$):
+
+$$
+\mathrm{Cov}(u_t, u_{t-1}) = (-2)(1)\sigma^2_\varepsilon + (1)(-2)\sigma^2_\varepsilon = -4\,\sigma^2_\varepsilon
+$$
+
+For lag 2, they share only $\varepsilon_{t-2}$ (coefficients $1$ and $1$), so $\mathrm{Cov}(u_t,u_{t-2})=\sigma^2_\varepsilon$. For lags 3 and above there are no shared errors, so the covariance is $0$. None of these depend on $t$.
+
+**Conclusion.** After two differences, $\Delta^2 y_t$ has constant mean $2\beta_2$, constant variance $6\sigma^2_\varepsilon$, and autocovariances that depend only on the lag. It is stationary, so two differences are enough to remove a quadratic trend.
+
+| Series | Mean | Variance |
+|:---|:---|:---|
+| $y_t$ | $\alpha+\beta_1 t+\beta_2 t^2$ (depends on $t$) | $\sigma^2_\varepsilon$ |
+| $\Delta y_t$ | $(\beta_1-\beta_2)+2\beta_2 t$ (depends on $t$) | $2\sigma^2_\varepsilon$ |
+| $\Delta^2 y_t$ | $2\beta_2$ (constant) | $6\sigma^2_\varepsilon$ |
+
+Notice that each difference makes the noise variance larger ($1\to2\to6$ times $\sigma^2_\varepsilon$). Differencing removes the trend, but it amplifies the noise, so difference only as many times as the trend requires.
+:::
+
 ### Differencing Example
 
 The table below illustrates first- and second-order differencing using a hypothetical CPI series.
