@@ -216,6 +216,30 @@ Equation (11) resembles ARIMA(2,0,1), but it **remains ARIMA(1,1,1)** — the co
 2.  ARIMA(1,2,2)
 :::
 
+::: {.callout-tip icon="false" collapse="true"}
+### Answer
+
+With $\phi_0 = 0$, every ARIMA($p$,$d$,$q$) has the same shape: AR polynomial times the differencing factor on the left, MA polynomial on the right.
+
+$$
+(1 - \phi_1 B - \cdots - \phi_p B^p)(1 - B)^d\,y_t = (1 + \theta_1 B + \cdots + \theta_q B^q)\,\varepsilon_t
+$$
+
+**1. ARIMA(2,1,2)** ($p=2,\ d=1,\ q=2$):
+
+$$
+(1 - \phi_1 B - \phi_2 B^2)(1 - B)\,y_t = (1 + \theta_1 B + \theta_2 B^2)\,\varepsilon_t
+$$
+
+**2. ARIMA(1,2,2)** ($p=1,\ d=2,\ q=2$):
+
+$$
+(1 - \phi_1 B)(1 - B)^2\,y_t = (1 + \theta_1 B + \theta_2 B^2)\,\varepsilon_t
+$$
+
+Here $(1-B)^2 = 1 - 2B + B^2$ is the second-order difference. It is **not** $1 - B^2$, as shown in Chapter 4.
+:::
+
 ------------------------------------------------------------------------
 
 ### Seasonal ARIMA — SARIMA($p$,$d$,$q$)($P$,$D$,$Q$)$_s$
@@ -273,6 +297,37 @@ $$
 
 1.  SARIMA$(2,1,1)(1,1,1)_4$
 2.  SARIMA$(2,1,2)(2,1,2)_{12}$
+:::
+
+::: {.callout-tip icon="false" collapse="true"}
+### Answer
+
+The general form multiplies the non-seasonal and seasonal AR factors and the two differencing factors on the left, and the non-seasonal and seasonal MA factors on the right. Each seasonal factor has the same shape as its non-seasonal twin, with $B$ replaced by $B^s$.
+
+$$
+\begin{aligned}
+&(1 - \phi_1 B - \cdots)(1 - \Phi_1 B^s - \cdots)(1 - B)^d (1 - B^s)^D\,y_t \\
+&\quad = (1 + \theta_1 B + \cdots)(1 + \Theta_1 B^s + \cdots)\,\varepsilon_t
+\end{aligned}
+$$
+
+**1. SARIMA$(2,1,1)(1,1,1)_4$** ($p=2,\ d=1,\ q=1;\ P=1,\ D=1,\ Q=1;\ s=4$):
+
+$$
+\begin{aligned}
+&(1 - \phi_1 B - \phi_2 B^2)(1 - \Phi_1 B^4)(1 - B)(1 - B^4)\,y_t \\
+&\quad = (1 + \theta_1 B)(1 + \Theta_1 B^4)\,\varepsilon_t
+\end{aligned}
+$$
+
+**2. SARIMA$(2,1,2)(2,1,2)_{12}$** ($p=2,\ d=1,\ q=2;\ P=2,\ D=1,\ Q=2;\ s=12$):
+
+$$
+\begin{aligned}
+&(1 - \phi_1 B - \phi_2 B^2)(1 - \Phi_1 B^{12} - \Phi_2 B^{24})(1 - B)(1 - B^{12})\,y_t \\
+&\quad = (1 + \theta_1 B + \theta_2 B^2)(1 + \Theta_1 B^{12} + \Theta_2 B^{24})\,\varepsilon_t
+\end{aligned}
+$$
 :::
 
 ------------------------------------------------------------------------
@@ -468,7 +523,47 @@ $$r_1 = 0.7^1 = 0.700, \quad r_2 = 0.7^2 = 0.490, \quad r_3 = 0.7^3 = 0.343, \qu
 **Exercise for AR(2):** For $y_t = \phi_0 + \phi_1 y_{t-1} + \phi_2 y_{t-2} + \varepsilon_t$, prove that:
 
 $$r_1 = \frac{\phi_1}{1 - \phi_2}, \qquad
-r_2 = \frac{\phi_1^2 + \phi_2(1+\phi_2)}{1-\phi_2}$$
+r_2 = \frac{\phi_1^2 + \phi_2(1-\phi_2)}{1-\phi_2}$$
+:::
+
+::: {.callout-tip icon="false" collapse="true"}
+### Answer
+
+Set $\phi_0 = 0$ (it does not change the autocorrelations), so $y_t = \phi_1 y_{t-1} + \phi_2 y_{t-2} + \varepsilon_t$.
+
+**Step 1 — Yule-Walker equations.** Multiply both sides by $y_{t-k}$ and take expectations. For $k \geq 1$ the current error is uncorrelated with past values, $E(\varepsilon_t\,y_{t-k}) = 0$, so
+
+$$
+\gamma_k = \phi_1\,\gamma_{k-1} + \phi_2\,\gamma_{k-2}
+\quad\Longrightarrow\quad
+r_k = \phi_1\,r_{k-1} + \phi_2\,r_{k-2}, \qquad r_0 = 1,\ \ r_{-1} = r_1
+$$
+
+**Step 2 — Lag 1.**
+
+$$
+r_1 = \phi_1 r_0 + \phi_2 r_{-1} = \phi_1 + \phi_2 r_1
+\quad\Longrightarrow\quad
+r_1 (1 - \phi_2) = \phi_1
+\quad\Longrightarrow\quad
+\boxed{r_1 = \frac{\phi_1}{1-\phi_2}}
+$$
+
+**Step 3 — Lag 2.** Substitute $r_1$ from Step 2:
+
+$$
+\begin{aligned}
+r_2 &= \phi_1 r_1 + \phi_2 r_0 \\
+&= \frac{\phi_1^2}{1-\phi_2} + \phi_2 \\
+&= \frac{\phi_1^2 + \phi_2(1-\phi_2)}{1-\phi_2}
+\end{aligned}
+$$
+
+$$
+\boxed{r_2 = \frac{\phi_1^2 + \phi_2(1-\phi_2)}{1-\phi_2}}
+$$
+
+**Numeric check.** For $\phi_1 = 0.5,\ \phi_2 = 0.3$: $r_1 = 0.5/0.7 = 0.7143$ and $r_2 = (0.25 + 0.3 \times 0.7)/0.7 = 0.6571$. R's exact ACF, `ARMAacf(ar = c(0.5, 0.3), lag.max = 2)`, returns the same values.
 :::
 
 ------------------------------------------------------------------------
@@ -518,6 +613,44 @@ ggAcf(ma1, lag.max = 20) +
 
 $$r_1 = \frac{\theta_1 + \theta_1\theta_2}{1 + \theta_1^2 + \theta_2^2}, \qquad
 r_2 = \frac{\theta_2}{1 + \theta_1^2 + \theta_2^2}$$
+:::
+
+::: {.callout-tip icon="false" collapse="true"}
+### Answer
+
+The constant $\phi_0$ does not affect autocovariances, so take $y_t = \varepsilon_t + \theta_1\varepsilon_{t-1} + \theta_2\varepsilon_{t-2}$ with $E(\varepsilon_t\varepsilon_s) = 0$ for $t \neq s$ and $\text{Var}(\varepsilon_t) = \sigma_\varepsilon^2$. Only **shared** errors contribute to a covariance.
+
+**Lag 0.**
+
+$$
+\gamma_0 = \text{Var}(y_t) = (1 + \theta_1^2 + \theta_2^2)\,\sigma_\varepsilon^2
+$$
+
+**Lag 1.** Write $y_t$ and $y_{t-1} = \varepsilon_{t-1} + \theta_1\varepsilon_{t-2} + \theta_2\varepsilon_{t-3}$. The shared errors are $\varepsilon_{t-1}$ (coefficients $\theta_1$ and $1$) and $\varepsilon_{t-2}$ (coefficients $\theta_2$ and $\theta_1$):
+
+$$
+\gamma_1 = (\theta_1 \cdot 1 + \theta_2 \cdot \theta_1)\,\sigma_\varepsilon^2 = (\theta_1 + \theta_1\theta_2)\,\sigma_\varepsilon^2
+$$
+
+**Lag 2.** With $y_{t-2} = \varepsilon_{t-2} + \theta_1\varepsilon_{t-3} + \theta_2\varepsilon_{t-4}$, the only shared error is $\varepsilon_{t-2}$ (coefficients $\theta_2$ and $1$):
+
+$$
+\gamma_2 = \theta_2\,\sigma_\varepsilon^2
+$$
+
+**Lag $k \geq 3$.** There are no shared errors, so $\gamma_k = 0$.
+
+**Autocorrelations.** Divide by $\gamma_0$:
+
+$$
+\boxed{r_1 = \frac{\theta_1 + \theta_1\theta_2}{1 + \theta_1^2 + \theta_2^2}}, \qquad
+\boxed{r_2 = \frac{\theta_2}{1 + \theta_1^2 + \theta_2^2}}, \qquad
+r_k = 0 \ \text{ for } k \geq 3
+$$
+
+The ACF **cuts off after lag 2**, which is the signature of an MA(2).
+
+**Numeric check.** For $\theta_1 = 0.4,\ \theta_2 = 0.3$: $r_1 = 0.52/1.25 = 0.416$ and $r_2 = 0.3/1.25 = 0.24$. R's `ARMAacf(ma = c(0.4, 0.3), lag.max = 3)` returns $0.416,\ 0.240,\ 0$.
 :::
 
 ------------------------------------------------------------------------
@@ -776,6 +909,43 @@ $$
 
 ::: callout-tip
 **Exercise:** Write the estimated equations for ARIMA(1,1,0) and ARIMA(2,1,2) using the coefficient values from `report()`.
+:::
+
+::: {.callout-tip icon="false" collapse="true"}
+### Answer
+
+Run `report(m110)` and `report(m212)`. The estimates are:
+
+| Model | ar1 | ar2 | ma1 | ma2 |
+|:---|---:|---:|---:|---:|
+| ARIMA(1,1,0) | −0.0892 | | | |
+| ARIMA(2,1,2) | 1.5738 | −0.9075 | −1.6082 | 0.8643 |
+
+Substitute the estimates into $(1 - \hat\phi_1 B - \hat\phi_2 B^2)(1-B)\,y_t = (1 + \hat\theta_1 B + \hat\theta_2 B^2)\,\varepsilon_t$. Keep the sign of each estimate: a **negative** $\hat\phi$ turns $-\hat\phi B$ into a **plus** term.
+
+**ARIMA(1,1,0):** $\hat\phi_1 = -0.0892$ and no MA term.
+
+$$
+(1 + 0.0892\,B)(1 - B)\,y_t = \varepsilon_t
+$$
+
+Expanding, $y_t = (1+\hat\phi_1)\,y_{t-1} - \hat\phi_1\,y_{t-2} + \varepsilon_t$:
+
+$$
+y_t = 0.9108\,y_{t-1} + 0.0892\,y_{t-2} + \varepsilon_t
+$$
+
+**ARIMA(2,1,2):** $\hat\phi_1 = 1.5738,\ \hat\phi_2 = -0.9075,\ \hat\theta_1 = -1.6082,\ \hat\theta_2 = 0.8643$.
+
+$$
+(1 - 1.5738\,B + 0.9075\,B^2)(1 - B)\,y_t = (1 - 1.6082\,B + 0.8643\,B^2)\,\varepsilon_t
+$$
+
+Expanding, $y_t = (1+\hat\phi_1)\,y_{t-1} + (\hat\phi_2 - \hat\phi_1)\,y_{t-2} - \hat\phi_2\,y_{t-3} + \varepsilon_t + \hat\theta_1\varepsilon_{t-1} + \hat\theta_2\varepsilon_{t-2}$:
+
+$$
+y_t = 2.5738\,y_{t-1} - 2.4813\,y_{t-2} + 0.9075\,y_{t-3} + \varepsilon_t - 1.6082\,\varepsilon_{t-1} + 0.8643\,\varepsilon_{t-2}
+$$
 :::
 
 ------------------------------------------------------------------------
@@ -1050,8 +1220,10 @@ $$
 $$
 
 $$
-= 1.6848 \times 6944.25 \;-\; 0.6629 \times 6955.00 \;-\; 0.0219 \times 6979.25
-  \;+\; (-0.7805)\times(-8.20)
+\begin{aligned}
+&= 1.6848 \times 6944.25 \;-\; 0.6629 \times 6955.00 \;-\; 0.0219 \times 6979.25 \\
+&\quad \;+\; (-0.7805)\times(-8.20)
+\end{aligned}
 $$
 
 $$
@@ -1284,6 +1456,34 @@ $$
 
 1.  SARIMA$(2,1,2)(1,1,1)_{12}$
 2.  SARIMA$(1,1,0)(1,1,1)_{12}$
+:::
+
+::: {.callout-tip icon="false" collapse="true"}
+### Answer
+
+Run `report(smodel2)` and `report(smodel3)`. The estimates are:
+
+| Model | ar1 | ar2 | ma1 | ma2 | sar1 | sma1 |
+|:---|---:|---:|---:|---:|---:|---:|
+| SARIMA$(2,1,2)(1,1,1)_{12}$ | 0.3750 | −0.1886 | −0.4931 | −0.4557 | 0.0083 | −0.8862 |
+| SARIMA$(1,1,0)(1,1,1)_{12}$ | 0.0634 | | | | −0.1939 | −0.6123 |
+
+Substitute into $(1-\hat\phi_1 B - \cdots)(1-\hat\Phi_1 B^{12})(1-B)(1-B^{12})\,y_t = (1+\hat\theta_1 B + \cdots)(1+\hat\Theta_1 B^{12})\,\varepsilon_t$. Keep the sign of each estimate: a **negative** AR estimate gives a **plus** term, and a negative MA estimate gives a minus term. The reports list no constant, so none appears in the equations.
+
+**1. SARIMA$(2,1,2)(1,1,1)_{12}$:**
+
+$$
+\begin{aligned}
+&(1 - 0.3750\,B + 0.1886\,B^2)(1 - 0.0083\,B^{12})(1 - B)(1 - B^{12})\,y_t \\
+&\quad = (1 - 0.4931\,B - 0.4557\,B^2)(1 - 0.8862\,B^{12})\,\varepsilon_t
+\end{aligned}
+$$
+
+**2. SARIMA$(1,1,0)(1,1,1)_{12}$:** there is no non-seasonal MA term, so the right-hand side has only the seasonal MA factor.
+
+$$
+(1 - 0.0634\,B)(1 + 0.1939\,B^{12})(1 - B)(1 - B^{12})\,y_t = (1 - 0.6123\,B^{12})\,\varepsilon_t
+$$
 :::
 
 ------------------------------------------------------------------------
