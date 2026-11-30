@@ -2,6 +2,14 @@
 number-offset: 3
 ---
 
+```{=html}
+<style>
+/* A display equation that is still wider than the text column scrolls inside it,
+   instead of running underneath the table of contents */
+mjx-container[display="true"] { max-width: 100%; min-width: 0 !important; overflow-x: auto; overflow-y: hidden; }
+</style>
+```
+
 # Stochastic Time Series
 
 
@@ -528,7 +536,13 @@ The **Augmented Dickey-Fuller (ADF) test** is a formal statistical test for a un
 
 #### Hypotheses
 
-$$H_0\colon \text{There exists a unit root — the series is non-stationary.}$$ $$H_1\colon \text{There is no unit root — the series is stationary (or trend-stationary).}$$
+$$
+\begin{aligned}
+H_0 &\colon \text{There exists a unit root — the series is non-stationary.} \\
+H_1 &\colon \text{There is no unit root — the series is stationary} \\
+    &\phantom{\colon} \text{(or trend-stationary).}
+\end{aligned}
+$$
 
 #### Derivation
 
@@ -626,9 +640,11 @@ $$
 Differencing performed on the first-differenced series:
 
 $$
-\Delta^2 y_t = \Delta y_t - \Delta y_{t-1}
-= (y_t - y_{t-1}) - (y_{t-1} - y_{t-2})
-= y_t - 2y_{t-1} + y_{t-2} \tag{20}
+\begin{aligned}
+\Delta^2 y_t &= \Delta y_t - \Delta y_{t-1}
+= (y_t - y_{t-1}) - (y_{t-1} - y_{t-2}) \\
+&= y_t - 2y_{t-1} + y_{t-2}
+\end{aligned} \tag{20}
 $$
 
 ::: callout-warning
@@ -737,11 +753,13 @@ $$
 **Second-order differencing:**
 
 $$
-\Delta^2 y_t = \Delta y_t - \Delta y_{t-1}
-= (y_t - y_{t-1}) - (y_{t-1} - y_{t-2})
-= y_t - 2y_{t-1} + y_{t-2}
+\begin{aligned}
+\Delta^2 y_t &= \Delta y_t - \Delta y_{t-1}
+= (y_t - y_{t-1}) - (y_{t-1} - y_{t-2}) \\
+&= y_t - 2y_{t-1} + y_{t-2}
 = (1 - 2B + B^2)\,y_t
-= (1 - B)^2\,y_t \tag{22}
+= (1 - B)^2\,y_t
+\end{aligned} \tag{22}
 $$
 
 ::: callout-tip
