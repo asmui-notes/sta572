@@ -1147,6 +1147,54 @@ Tip
 <p><strong>Exercise:</strong> Show that first-order differencing of <span class="math inline">\(T_t = \alpha + \beta t\)</span> yields a constant (stationary) series. Show that second-order differencing of <span class="math inline">\(T_t = \alpha + \beta_1 t + \beta_2 t^2\)</span> yields a constant.</p>
 </div>
 </div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to the exercise
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Linear trend, <span class="math inline">\(T_t = \alpha + \beta t\)</span>.</strong></p>
+<p><span class="math display">\[
+\Delta T_t = (\alpha + \beta t) - \big(\alpha + \beta(t-1)\big) = \beta
+\]</span></p>
+<p><strong>Quadratic trend, <span class="math inline">\(T_t = \alpha + \beta_1 t + \beta_2 t^2\)</span>.</strong></p>
+<p><em>Step 1: first difference.</em> Use <span class="math inline">\((t-1)^2 = t^2 - 2t + 1\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\Delta T_t &amp;= \beta_1 t + \beta_2 t^2 - \beta_1(t-1) - \beta_2(t^2 - 2t + 1) \\
+&amp;= \beta_1 + \beta_2(2t - 1) \\
+&amp;= (\beta_1 - \beta_2) + 2\beta_2\, t
+\end{aligned}
+\]</span></p>
+<p>The first difference is a straight line in <span class="math inline">\(t\)</span>, so it is still not constant.</p>
+<p><em>Step 2: difference the first difference.</em> The second difference is the first difference applied to <span class="math inline">\(\Delta T_t\)</span>:</p>
+<p><span class="math display">\[\Delta^2 T_t = \Delta T_t - \Delta T_{t-1}\]</span></p>
+<ol type="a">
+<li>Write the lagged term by replacing <span class="math inline">\(t\)</span> with <span class="math inline">\(t-1\)</span> in <span class="math inline">\(\Delta T_t\)</span>:</li>
+</ol>
+<p><span class="math display">\[
+\Delta T_{t-1} = (\beta_1 - \beta_2) + 2\beta_2\,(t-1) = (\beta_1 - \beta_2) + 2\beta_2 t - 2\beta_2
+\]</span></p>
+<ol start="2" type="a">
+<li>Subtract:</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\Delta^2 T_t &amp;= \big[(\beta_1 - \beta_2) + 2\beta_2 t\big] - \big[(\beta_1 - \beta_2) + 2\beta_2 t - 2\beta_2\big] \\
+&amp;= (\beta_1 - \beta_2) - (\beta_1 - \beta_2) + 2\beta_2 t - 2\beta_2 t + 2\beta_2 \\
+&amp;= 2\beta_2
+\end{aligned}
+\]</span></p>
+<p>The constant <span class="math inline">\((\beta_1 - \beta_2)\)</span> cancels, the terms in <span class="math inline">\(t\)</span> cancel, and only the <span class="math inline">\(+2\beta_2\)</span> left over from <span class="math inline">\(-(-2\beta_2)\)</span> remains. The second difference is the constant <span class="math inline">\(2\beta_2\)</span>.</p>
+</div>
+</div>
+</div>
 </section>
 </section>
 <section id="differencing-example" class="level3" data-number="4.5.2">
