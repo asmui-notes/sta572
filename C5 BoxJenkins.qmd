@@ -2,6 +2,14 @@
 number-offset: 4
 ---
 
+```{=html}
+<style>
+/* A display equation that is still wider than the text column scrolls inside it,
+   instead of running underneath the table of contents */
+mjx-container[display="true"] { max-width: 100%; min-width: 0 !important; overflow-x: auto; overflow-y: hidden; }
+</style>
+```
+
 # The Box-Jenkins Methodology
 
 
@@ -254,8 +262,10 @@ $$
 **Step 3 — Combined model:**
 
 $$
-(1 - \phi_1 B)(1 - B)(1 - \Phi_1 B^4)(1 - B^4)\,y_t
-= (1 + \theta_1 B + \theta_2 B^2)(1 + \Theta_1 B^4)\,\varepsilon_t
+\begin{aligned}
+&(1 - \phi_1 B)(1 - B)(1 - \Phi_1 B^4)(1 - B^4)\,y_t \\
+&\quad = (1 + \theta_1 B + \theta_2 B^2)(1 + \Theta_1 B^4)\,\varepsilon_t
+\end{aligned}
 $$
 
 ::: callout-tip
@@ -1263,8 +1273,10 @@ report(smodel1)
 **Estimated equation for SARIMA**$(1,1,1)(1,1,1)_{12}$:
 
 $$
-(1 - \hat\phi_1 B)(1 - B)(1 - \hat\Phi_1 B^{12})(1 - B^{12})\,y_t
-= (1 + \hat\theta_1 B)(1 + \hat\Theta_1 B^{12})\,\varepsilon_t \tag{30}
+\begin{aligned}
+&(1 - \hat\phi_1 B)(1 - B)(1 - \hat\Phi_1 B^{12})(1 - B^{12})\,y_t \\
+&\quad = (1 + \hat\theta_1 B)(1 + \hat\Theta_1 B^{12})\,\varepsilon_t
+\end{aligned} \tag{31}
 $$
 
 ::: callout-tip
@@ -1299,13 +1311,13 @@ grid.arrange(p_ra, p_rpa, ncol = 2)
 The **Box-Pierce** statistic:
 
 $$
-Q_{\text{calc}} = (T - d)\sum_{k=1}^{h} r_k^2 \tag{31}
+Q_{\text{calc}} = (T - d)\sum_{k=1}^{h} r_k^2 \tag{32}
 $$
 
 The **Ljung-Box** statistic (preferred for small samples):
 
 $$
-Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k} \tag{32}
+Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k} \tag{33}
 $$
 
 Both are approximately $\chi^2$ distributed with $(h - p - q)$ degrees of freedom.
