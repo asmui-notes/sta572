@@ -240,6 +240,63 @@ $$
 Here $(1-B)^2 = 1 - 2B + B^2$ is the second-order difference. It is **not** $1 - B^2$, as shown in Chapter 4.
 :::
 
+::: callout-tip
+**Exercise:** Identify each of the ARIMA models below, that is, state $(p, d, q)$ for each.
+
+1.  $$
+    Y_t = \frac{(1 - 0.2B)(1 - 0.32B^2 + 0.03B^3)\,\varepsilon_t}
+               {(1 - 0.11B)(1 - B)^2(1 - 0.52B - 0.02B^2 - 0.01B^3)}
+    $$
+
+2.  $Y_t = (1 - \phi)\,Y_{t-1} + \phi\,Y_{t-2} + \varepsilon_t + \theta\,\varepsilon_{t-1}$
+:::
+
+::: {.callout-tip icon="false" collapse="true"}
+### Answer
+
+Write each model in the general form $(\text{AR polynomial})(1-B)^d\,Y_t = (\text{MA polynomial})\,\varepsilon_t$. Then $p$ is the degree of the AR polynomial, $d$ is the power of $(1-B)$, and $q$ is the degree of the MA polynomial. When factors are multiplied, their degrees add.
+
+**1.** Move the denominator to the left-hand side:
+
+$$
+\begin{aligned}
+&(1 - 0.11B)(1 - 0.52B - 0.02B^2 - 0.01B^3)(1 - B)^2\,Y_t \\
+&\quad = (1 - 0.2B)(1 - 0.32B^2 + 0.03B^3)\,\varepsilon_t
+\end{aligned}
+$$
+
+| Part | Factors | Degree |
+|:---|:---|:--:|
+| AR | $(1 - 0.11B)$ has degree 1; $(1 - 0.52B - 0.02B^2 - 0.01B^3)$ has degree 3 | $p = 1 + 3 = 4$ |
+| Differencing | $(1-B)^2$ | $d = 2$ |
+| MA | $(1 - 0.2B)$ has degree 1; $(1 - 0.32B^2 + 0.03B^3)$ has degree 3 | $q = 1 + 3 = 4$ |
+
+No factor appears on both sides, so nothing cancels. The model is **ARIMA(4,2,4)**.
+
+**2.** Collect the $Y$ terms on the left-hand side:
+
+$$
+\begin{aligned}
+Y_t - (1-\phi)\,Y_{t-1} - \phi\,Y_{t-2} &= \varepsilon_t + \theta\,\varepsilon_{t-1} \\
+\big(1 - (1-\phi)B - \phi B^2\big)\,Y_t &= (1 + \theta B)\,\varepsilon_t
+\end{aligned}
+$$
+
+The AR polynomial looks like an AR(2), but it factorises. The coefficients of $Y_{t-1}$ and $Y_{t-2}$ add up to $(1-\phi) + \phi = 1$, which signals a unit root, and indeed
+
+$$
+1 - (1-\phi)B - \phi B^2 = (1 - B)(1 + \phi B)
+$$
+
+Check by expanding: $(1-B)(1+\phi B) = 1 + \phi B - B - \phi B^2 = 1 - (1-\phi)B - \phi B^2$. The model becomes
+
+$$
+(1 + \phi B)(1 - B)\,Y_t = (1 + \theta B)\,\varepsilon_t
+$$
+
+so $p = 1$ (with AR coefficient $\phi_1 = -\phi$), $d = 1$ and $q = 1$. The model is **ARIMA(1,1,1)**. It resembles an ARIMA(2,0,1), but the unit root means the series is non-stationary and needs one difference. This is equation (11) with $\phi_1 = -\phi$.
+:::
+
 ------------------------------------------------------------------------
 
 ### Seasonal ARIMA — SARIMA($p$,$d$,$q$)($P$,$D$,$Q$)$_s$
@@ -328,6 +385,107 @@ $$
 &\quad = (1 + \theta_1 B + \theta_2 B^2)(1 + \Theta_1 B^{12} + \Theta_2 B^{24})\,\varepsilon_t
 \end{aligned}
 $$
+:::
+
+::: callout-tip
+**Exercise:** For each of the following models, identify the orders $p, d, q, P, D, Q$ and $s$, where applicable.
+
+1.  $(1 - 0.17B)(1 - B^4)^2\,Y_t = (1 - 0.33B^4)\,\varepsilon_t$
+
+2.  $$
+    Y_t = \frac{(1 - 0.12B + 0.48B^2)(1 - 0.62B^6 + 0.11B^{12})\,\varepsilon_t}
+               {(1 + 0.21B - 0.025B^2)(1 - B^6)(1 - B)^2}
+    $$
+
+3.  $Y_t = Y_{t-1} + 0.23\,Y_{t-1} - 0.23\,Y_{t-2} + \varepsilon_t + 0.11\,\varepsilon_{t-1} - 0.25\,\varepsilon_{t-2}$
+:::
+
+::: {.callout-tip icon="false" collapse="true"}
+### Answer
+
+Write each model as
+
+$$
+\phi(B)\,\Phi(B^s)\,(1-B)^d\,(1-B^s)^D\,Y_t = \theta(B)\,\Theta(B^s)\,\varepsilon_t
+$$
+
+and read the orders from the factors:
+
+-   a polynomial in $B$ gives the non-seasonal orders $p$ (AR side) and $q$ (MA side), by its degree;
+-   a polynomial in $B^s$ gives the seasonal orders $P$ and $Q$, by its degree **in** $B^s$;
+-   the power of $(1-B)$ is $d$, and the power of $(1-B^s)$ is $D$;
+-   the period $s$ is the smallest seasonal power of $B$.
+
+**1.** $(1 - 0.17B)(1 - B^4)^2\,Y_t = (1 - 0.33B^4)\,\varepsilon_t$
+
+| Factor | Meaning | Order |
+|:---|:---|:--:|
+| $(1 - 0.17B)$ | non-seasonal AR, degree 1 | $p = 1$ |
+| no $(1-B)$ | no regular differencing | $d = 0$ |
+| no MA in $B$ | no non-seasonal MA | $q = 0$ |
+| no AR in $B^4$ | no seasonal AR | $P = 0$ |
+| $(1 - B^4)^2$ | seasonal difference applied twice | $D = 2,\ s = 4$ |
+| $(1 - 0.33B^4)$ | seasonal MA, degree 1 in $B^4$ | $Q = 1$ |
+
+The model is **SARIMA$(1,0,0)(0,2,1)_4$**.
+
+**2.** Move the denominator to the left-hand side:
+
+$$
+\begin{aligned}
+&(1 + 0.21B - 0.025B^2)(1 - B)^2(1 - B^6)\,Y_t \\
+&\quad = (1 - 0.12B + 0.48B^2)(1 - 0.62B^6 + 0.11B^{12})\,\varepsilon_t
+\end{aligned}
+$$
+
+| Factor | Meaning | Order |
+|:---|:---|:--:|
+| $(1 + 0.21B - 0.025B^2)$ | non-seasonal AR, degree 2 | $p = 2$ |
+| $(1-B)^2$ | regular difference applied twice | $d = 2$ |
+| $(1 - 0.12B + 0.48B^2)$ | non-seasonal MA, degree 2 | $q = 2$ |
+| no AR in $B^6$ | no seasonal AR | $P = 0$ |
+| $(1 - B^6)$ | seasonal difference applied once | $D = 1,\ s = 6$ |
+| $(1 - 0.62B^6 + 0.11B^{12})$ | seasonal MA, degree 2 in $B^6$ | $Q = 2$ |
+
+The powers $B^6$ and $B^{12}=(B^6)^2$ are the first and second powers of $B^6$. So the period is $s = 6$ and the seasonal MA has order $Q = 2$. The period is **not** 12.
+
+The model is **SARIMA$(2,2,2)(0,1,2)_6$**.
+
+**3.** Combine the terms in $Y_{t-1}$:
+
+$$
+Y_t = 1.23\,Y_{t-1} - 0.23\,Y_{t-2} + \varepsilon_t + 0.11\,\varepsilon_{t-1} - 0.25\,\varepsilon_{t-2}
+$$
+
+Move the $Y$ terms to the left-hand side:
+
+$$
+\big(1 - 1.23B + 0.23B^2\big)\,Y_t = (1 + 0.11B - 0.25B^2)\,\varepsilon_t
+$$
+
+The two AR coefficients add up to $1.23 - 0.23 = 1$, so there is a unit root, and the AR polynomial factorises:
+
+$$
+1 - 1.23B + 0.23B^2 = (1 - B)(1 - 0.23B)
+$$
+
+Check by expanding: $(1-B)(1-0.23B) = 1 - 0.23B - B + 0.23B^2 = 1 - 1.23B + 0.23B^2$. The model becomes
+
+$$
+(1 - 0.23B)(1 - B)\,Y_t = (1 + 0.11B - 0.25B^2)\,\varepsilon_t
+$$
+
+Equivalently, $\Delta Y_t = 0.23\,\Delta Y_{t-1} + \varepsilon_t + 0.11\,\varepsilon_{t-1} - 0.25\,\varepsilon_{t-2}$, an ARMA(1,2) for the first difference. There is no seasonal factor, so $P = D = Q = 0$ and $s$ does not apply.
+
+The model is **ARIMA$(1,1,2)$**.
+
+**Summary**
+
+| Model | $p$ | $d$ | $q$ | $P$ | $D$ | $Q$ | $s$ | Name |
+|:---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:---|
+| 1 | 1 | 0 | 0 | 0 | 2 | 1 | 4 | SARIMA$(1,0,0)(0,2,1)_4$ |
+| 2 | 2 | 2 | 2 | 0 | 1 | 2 | 6 | SARIMA$(2,2,2)(0,1,2)_6$ |
+| 3 | 1 | 1 | 2 | 0 | 0 | 0 | n/a | ARIMA$(1,1,2)$ |
 :::
 
 ------------------------------------------------------------------------

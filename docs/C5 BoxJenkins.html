@@ -563,6 +563,97 @@ Answer
 </div>
 </div>
 </div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Exercise:</strong> Identify each of the ARIMA models below, that is, state <span class="math inline">\((p, d, q)\)</span> for each.</p>
+<ol type="1">
+<li><p><span class="math display">\[
+Y_t = \frac{(1 - 0.2B)(1 - 0.32B^2 + 0.03B^3)\,\varepsilon_t}
+           {(1 - 0.11B)(1 - B)^2(1 - 0.52B - 0.02B^2 - 0.01B^3)}
+\]</span></p></li>
+<li><p><span class="math inline">\(Y_t = (1 - \phi)\,Y_{t-1} + \phi\,Y_{t-2} + \varepsilon_t + \theta\,\varepsilon_{t-1}\)</span></p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Write each model in the general form <span class="math inline">\((\text{AR polynomial})(1-B)^d\,Y_t = (\text{MA polynomial})\,\varepsilon_t\)</span>. Then <span class="math inline">\(p\)</span> is the degree of the AR polynomial, <span class="math inline">\(d\)</span> is the power of <span class="math inline">\((1-B)\)</span>, and <span class="math inline">\(q\)</span> is the degree of the MA polynomial. When factors are multiplied, their degrees add.</p>
+<p><strong>1.</strong> Move the denominator to the left-hand side:</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;(1 - 0.11B)(1 - 0.52B - 0.02B^2 - 0.01B^3)(1 - B)^2\,Y_t \\
+&amp;\quad = (1 - 0.2B)(1 - 0.32B^2 + 0.03B^3)\,\varepsilon_t
+\end{aligned}
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">Factors</th>
+<th style="text-align: center;">Degree</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AR</td>
+<td style="text-align: left;"><span class="math inline">\((1 - 0.11B)\)</span> has degree 1; <span class="math inline">\((1 - 0.52B - 0.02B^2 - 0.01B^3)\)</span> has degree 3</td>
+<td style="text-align: center;"><span class="math inline">\(p = 1 + 3 = 4\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Differencing</td>
+<td style="text-align: left;"><span class="math inline">\((1-B)^2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(d = 2\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MA</td>
+<td style="text-align: left;"><span class="math inline">\((1 - 0.2B)\)</span> has degree 1; <span class="math inline">\((1 - 0.32B^2 + 0.03B^3)\)</span> has degree 3</td>
+<td style="text-align: center;"><span class="math inline">\(q = 1 + 3 = 4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>No factor appears on both sides, so nothing cancels. The model is <strong>ARIMA(4,2,4)</strong>.</p>
+<p><strong>2.</strong> Collect the <span class="math inline">\(Y\)</span> terms on the left-hand side:</p>
+<p><span class="math display">\[
+\begin{aligned}
+Y_t - (1-\phi)\,Y_{t-1} - \phi\,Y_{t-2} &amp;= \varepsilon_t + \theta\,\varepsilon_{t-1} \\
+\big(1 - (1-\phi)B - \phi B^2\big)\,Y_t &amp;= (1 + \theta B)\,\varepsilon_t
+\end{aligned}
+\]</span></p>
+<p>The AR polynomial looks like an AR(2), but it factorises. The coefficients of <span class="math inline">\(Y_{t-1}\)</span> and <span class="math inline">\(Y_{t-2}\)</span> add up to <span class="math inline">\((1-\phi) + \phi = 1\)</span>, which signals a unit root, and indeed</p>
+<p><span class="math display">\[
+1 - (1-\phi)B - \phi B^2 = (1 - B)(1 + \phi B)
+\]</span></p>
+<p>Check by expanding: <span class="math inline">\((1-B)(1+\phi B) = 1 + \phi B - B - \phi B^2 = 1 - (1-\phi)B - \phi B^2\)</span>. The model becomes</p>
+<p><span class="math display">\[
+(1 + \phi B)(1 - B)\,Y_t = (1 + \theta B)\,\varepsilon_t
+\]</span></p>
+<p>so <span class="math inline">\(p = 1\)</span> (with AR coefficient <span class="math inline">\(\phi_1 = -\phi\)</span>), <span class="math inline">\(d = 1\)</span> and <span class="math inline">\(q = 1\)</span>. The model is <strong>ARIMA(1,1,1)</strong>. It resembles an ARIMA(2,0,1), but the unit root means the series is non-stationary and needs one difference. This is equation (11) with <span class="math inline">\(\phi_1 = -\phi\)</span>.</p>
+</div>
+</div>
+</div>
 <hr>
 </section>
 </section>
@@ -650,7 +741,7 @@ Tip
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -659,7 +750,7 @@ Answer
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The general form multiplies the non-seasonal and seasonal AR factors and the two differencing factors on the left, and the non-seasonal and seasonal MA factors on the right. Each seasonal factor has the same shape as its non-seasonal twin, with <span class="math inline">\(B\)</span> replaced by <span class="math inline">\(B^s\)</span>.</p>
 <p><span class="math display">\[
@@ -682,6 +773,220 @@ Answer
 &amp;\quad = (1 + \theta_1 B + \theta_2 B^2)(1 + \Theta_1 B^{12} + \Theta_2 B^{24})\,\varepsilon_t
 \end{aligned}
 \]</span></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Exercise:</strong> For each of the following models, identify the orders <span class="math inline">\(p, d, q, P, D, Q\)</span> and <span class="math inline">\(s\)</span>, where applicable.</p>
+<ol type="1">
+<li><p><span class="math inline">\((1 - 0.17B)(1 - B^4)^2\,Y_t = (1 - 0.33B^4)\,\varepsilon_t\)</span></p></li>
+<li><p><span class="math display">\[
+Y_t = \frac{(1 - 0.12B + 0.48B^2)(1 - 0.62B^6 + 0.11B^{12})\,\varepsilon_t}
+           {(1 + 0.21B - 0.025B^2)(1 - B^6)(1 - B)^2}
+\]</span></p></li>
+<li><p><span class="math inline">\(Y_t = Y_{t-1} + 0.23\,Y_{t-1} - 0.23\,Y_{t-2} + \varepsilon_t + 0.11\,\varepsilon_{t-1} - 0.25\,\varepsilon_{t-2}\)</span></p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Write each model as</p>
+<p><span class="math display">\[
+\phi(B)\,\Phi(B^s)\,(1-B)^d\,(1-B^s)^D\,Y_t = \theta(B)\,\Theta(B^s)\,\varepsilon_t
+\]</span></p>
+<p>and read the orders from the factors:</p>
+<ul>
+<li>a polynomial in <span class="math inline">\(B\)</span> gives the non-seasonal orders <span class="math inline">\(p\)</span> (AR side) and <span class="math inline">\(q\)</span> (MA side), by its degree;</li>
+<li>a polynomial in <span class="math inline">\(B^s\)</span> gives the seasonal orders <span class="math inline">\(P\)</span> and <span class="math inline">\(Q\)</span>, by its degree <strong>in</strong> <span class="math inline">\(B^s\)</span>;</li>
+<li>the power of <span class="math inline">\((1-B)\)</span> is <span class="math inline">\(d\)</span>, and the power of <span class="math inline">\((1-B^s)\)</span> is <span class="math inline">\(D\)</span>;</li>
+<li>the period <span class="math inline">\(s\)</span> is the smallest seasonal power of <span class="math inline">\(B\)</span>.</li>
+</ul>
+<p><strong>1.</strong> <span class="math inline">\((1 - 0.17B)(1 - B^4)^2\,Y_t = (1 - 0.33B^4)\,\varepsilon_t\)</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Factor</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: center;">Order</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\((1 - 0.17B)\)</span></td>
+<td style="text-align: left;">non-seasonal AR, degree 1</td>
+<td style="text-align: center;"><span class="math inline">\(p = 1\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">no <span class="math inline">\((1-B)\)</span></td>
+<td style="text-align: left;">no regular differencing</td>
+<td style="text-align: center;"><span class="math inline">\(d = 0\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">no MA in <span class="math inline">\(B\)</span></td>
+<td style="text-align: left;">no non-seasonal MA</td>
+<td style="text-align: center;"><span class="math inline">\(q = 0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">no AR in <span class="math inline">\(B^4\)</span></td>
+<td style="text-align: left;">no seasonal AR</td>
+<td style="text-align: center;"><span class="math inline">\(P = 0\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\((1 - B^4)^2\)</span></td>
+<td style="text-align: left;">seasonal difference applied twice</td>
+<td style="text-align: center;"><span class="math inline">\(D = 2,\ s = 4\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\((1 - 0.33B^4)\)</span></td>
+<td style="text-align: left;">seasonal MA, degree 1 in <span class="math inline">\(B^4\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(Q = 1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The model is <strong>SARIMA<span class="math inline">\((1,0,0)(0,2,1)_4\)</span></strong>.</p>
+<p><strong>2.</strong> Move the denominator to the left-hand side:</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;(1 + 0.21B - 0.025B^2)(1 - B)^2(1 - B^6)\,Y_t \\
+&amp;\quad = (1 - 0.12B + 0.48B^2)(1 - 0.62B^6 + 0.11B^{12})\,\varepsilon_t
+\end{aligned}
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Factor</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: center;">Order</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\((1 + 0.21B - 0.025B^2)\)</span></td>
+<td style="text-align: left;">non-seasonal AR, degree 2</td>
+<td style="text-align: center;"><span class="math inline">\(p = 2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\((1-B)^2\)</span></td>
+<td style="text-align: left;">regular difference applied twice</td>
+<td style="text-align: center;"><span class="math inline">\(d = 2\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\((1 - 0.12B + 0.48B^2)\)</span></td>
+<td style="text-align: left;">non-seasonal MA, degree 2</td>
+<td style="text-align: center;"><span class="math inline">\(q = 2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">no AR in <span class="math inline">\(B^6\)</span></td>
+<td style="text-align: left;">no seasonal AR</td>
+<td style="text-align: center;"><span class="math inline">\(P = 0\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\((1 - B^6)\)</span></td>
+<td style="text-align: left;">seasonal difference applied once</td>
+<td style="text-align: center;"><span class="math inline">\(D = 1,\ s = 6\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\((1 - 0.62B^6 + 0.11B^{12})\)</span></td>
+<td style="text-align: left;">seasonal MA, degree 2 in <span class="math inline">\(B^6\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(Q = 2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The powers <span class="math inline">\(B^6\)</span> and <span class="math inline">\(B^{12}=(B^6)^2\)</span> are the first and second powers of <span class="math inline">\(B^6\)</span>. So the period is <span class="math inline">\(s = 6\)</span> and the seasonal MA has order <span class="math inline">\(Q = 2\)</span>. The period is <strong>not</strong> 12.</p>
+<p>The model is <strong>SARIMA<span class="math inline">\((2,2,2)(0,1,2)_6\)</span></strong>.</p>
+<p><strong>3.</strong> Combine the terms in <span class="math inline">\(Y_{t-1}\)</span>:</p>
+<p><span class="math display">\[
+Y_t = 1.23\,Y_{t-1} - 0.23\,Y_{t-2} + \varepsilon_t + 0.11\,\varepsilon_{t-1} - 0.25\,\varepsilon_{t-2}
+\]</span></p>
+<p>Move the <span class="math inline">\(Y\)</span> terms to the left-hand side:</p>
+<p><span class="math display">\[
+\big(1 - 1.23B + 0.23B^2\big)\,Y_t = (1 + 0.11B - 0.25B^2)\,\varepsilon_t
+\]</span></p>
+<p>The two AR coefficients add up to <span class="math inline">\(1.23 - 0.23 = 1\)</span>, so there is a unit root, and the AR polynomial factorises:</p>
+<p><span class="math display">\[
+1 - 1.23B + 0.23B^2 = (1 - B)(1 - 0.23B)
+\]</span></p>
+<p>Check by expanding: <span class="math inline">\((1-B)(1-0.23B) = 1 - 0.23B - B + 0.23B^2 = 1 - 1.23B + 0.23B^2\)</span>. The model becomes</p>
+<p><span class="math display">\[
+(1 - 0.23B)(1 - B)\,Y_t = (1 + 0.11B - 0.25B^2)\,\varepsilon_t
+\]</span></p>
+<p>Equivalently, <span class="math inline">\(\Delta Y_t = 0.23\,\Delta Y_{t-1} + \varepsilon_t + 0.11\,\varepsilon_{t-1} - 0.25\,\varepsilon_{t-2}\)</span>, an ARMA(1,2) for the first difference. There is no seasonal factor, so <span class="math inline">\(P = D = Q = 0\)</span> and <span class="math inline">\(s\)</span> does not apply.</p>
+<p>The model is <strong>ARIMA<span class="math inline">\((1,1,2)\)</span></strong>.</p>
+<p><strong>Summary</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: center;"><span class="math inline">\(p\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(d\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(q\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(P\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(D\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(Q\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(s\)</span></th>
+<th style="text-align: left;">Name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">SARIMA<span class="math inline">\((1,0,0)(0,2,1)_4\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;">SARIMA<span class="math inline">\((2,2,2)(0,1,2)_6\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">n/a</td>
+<td style="text-align: left;">ARIMA<span class="math inline">\((1,1,2)\)</span></td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 </div>
@@ -926,7 +1231,7 @@ r_2 = \frac{\phi_1^2 + \phi_2(1-\phi_2)}{1-\phi_2}\]</span></p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -935,7 +1240,7 @@ Answer
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Set <span class="math inline">\(\phi_0 = 0\)</span> (it does not change the autocorrelations), so <span class="math inline">\(y_t = \phi_1 y_{t-1} + \phi_2 y_{t-2} + \varepsilon_t\)</span>.</p>
 <p><strong>Step 1 — Yule-Walker equations.</strong> Multiply both sides by <span class="math inline">\(y_{t-k}\)</span> and take expectations. For <span class="math inline">\(k \geq 1\)</span> the current error is uncorrelated with past values, <span class="math inline">\(E(\varepsilon_t\,y_{t-k}) = 0\)</span>, so</p>
@@ -1026,7 +1331,7 @@ r_2 = \frac{\theta_2}{1 + \theta_1^2 + \theta_2^2}\]</span></p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1035,7 +1340,7 @@ Answer
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The constant <span class="math inline">\(\phi_0\)</span> does not affect autocovariances, so take <span class="math inline">\(y_t = \varepsilon_t + \theta_1\varepsilon_{t-1} + \theta_2\varepsilon_{t-2}\)</span> with <span class="math inline">\(E(\varepsilon_t\varepsilon_s) = 0\)</span> for <span class="math inline">\(t \neq s\)</span> and <span class="math inline">\(\text{Var}(\varepsilon_t) = \sigma_\varepsilon^2\)</span>. Only <strong>shared</strong> errors contribute to a covariance.</p>
 <p><strong>Lag 0.</strong></p>
@@ -1261,7 +1566,7 @@ Figure&nbsp;6: ACF (left column) and PACF (right column) patterns for AR(1) (top
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1270,7 +1575,7 @@ Are significant spikes a reliable guide? How many lags should I look at? (click 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>Spikes are a guide, not a rule.</strong> Use the ACF and PACF to <em>propose</em> candidate models, then let the information criteria and the residual tests decide.</p>
 <ul>
@@ -1516,7 +1821,7 @@ Tip
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1525,7 +1830,7 @@ Answer
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Run <code>report(m110)</code> and <code>report(m212)</code>. The estimates are:</p>
 <table class="caption-top table">
@@ -1693,7 +1998,7 @@ y_t = -0.5\,y_{t-1} + \varepsilon_t + 0.5\,\varepsilon_{t-1} \tag{26}
 \]</span></p>
 <p>which superficially resembles ARMA(1,1) but is not a genuinely different model. Always inspect ACF/PACF diagnostics to avoid over-parameterisation.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1702,7 +2007,7 @@ Read further: building a candidate model table (click to expand)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Instead of fitting one model, fit a small set of <strong>candidates</strong> and compare them side by side. The candidates below are the model suggested by the ACF/PACF (ARIMA(2,1,1)), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:</p>
 <ul>
@@ -1983,7 +2288,7 @@ Exercise
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1992,7 +2297,7 @@ Answer
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>Step 1 — Expand the ARIMA(2,1,1) equation</strong></p>
 <p>The ARIMA(2,1,1) model in differenced form is:</p>
@@ -2388,7 +2693,7 @@ Tip
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2397,7 +2702,7 @@ Answer
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Run <code>report(smodel2)</code> and <code>report(smodel3)</code>. The estimates are:</p>
 <table class="caption-top table">
@@ -2505,7 +2810,7 @@ Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k} \tag{33}
 <li>Seasonal models: use <span class="math inline">\(h = 2m\)</span> where <span class="math inline">\(m\)</span> is the seasonal period (e.g., monthly <span class="math inline">\(m=12 \Rightarrow h=24\)</span>)</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -2514,7 +2819,7 @@ Read further: how many lags should the Ljung-Box test use? (click to expand)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The Ljung-Box verdict can change with <span class="math inline">\(h\)</span>, so choose <span class="math inline">\(h\)</span> <strong>before</strong> looking at the <span class="math inline">\(p\)</span>-value. A widely used guideline (Hyndman and Athanasopoulos) is:</p>
 <table class="caption-top table">
