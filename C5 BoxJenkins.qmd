@@ -833,9 +833,11 @@ with the recursion $\phi_j^{(k)} = \phi_j^{(k-1)} - \alpha_k\,\phi_{k-j}^{(k-1)}
 
 | Model | ACF | PACF | Example |
 |:---|:---|:---|:---|
-| **AR(**$p$) | The coefficients show a decay pattern | There are $k$ significant spike(s) | If the PACF shows that there is one significant spike observed at lag 1 and ACF exhibits a decay pattern, the suggested model is AR(1). |
-| **MA(**$q$) | There are $k$ significant spike(s) | The coefficients show a decay pattern | If the ACF shows that there is one significant spike observed at lag 1 and PACF exhibits a decay pattern, the suggested model is MA(1). |
-| **ARMA(**$p$,$q$) | There are $k$ significant spike(s) | There are $k$ significant spike(s) | If the ACF shows that there is one significant spike observed at lag 1 and PACF shows that there is one significant spike observed at lag 1, the suggested model is ARMA(1,1). |
+| **AR(**$p$) | Tails off (decays) | Cuts off after lag $p$ | The PACF is significant at lags 1 and 2 only and the ACF decays: the suggested model is AR(2). |
+| **MA(**$q$) | Cuts off after lag $q$ | Tails off (decays) | The ACF is significant at lag 1 only and the PACF decays: the suggested model is MA(1). |
+| **ARMA(**$p$,$q$) | Tails off (decays) | Tails off (decays) | Both decay with no clear cut-off: start with ARMA(1,1) and compare it with neighbouring orders. |
+
+**Cuts off** means the spikes are significant up to a certain lag and then stay inside the bounds. The order is that **last lag**, not the number of significant spikes. For example, PACF spikes at lags 1 and 5 do not indicate AR(2): either the lag 5 spike is chance, or the order reaches 5. **Tails off** means the spikes shrink gradually towards zero.
 
 #### Example: Constructing ACF and PACF Plots from a Table
 
@@ -898,10 +900,10 @@ grid.arrange(p_acf_ex, p_pacf_ex, ncol = 2)
 
 -   **ACF:** Lag 1 (0.35) exceeds the bound of ±0.196 → significant. Lags 2–7 are within bounds → ACF cuts off after lag 1. This is consistent with an **MA(1)** pattern.
 -   **PACF:** Lag 1 (0.25) exceeds the bound → significant. Lags 2–7 are within bounds → PACF cuts off after lag 1. This is consistent with an **AR(1)** pattern.
--   Both ACF and PACF show only one significant spike at lag 1 → the suggested model is **ARMA(1,1)**.
+-   Each plot cuts off after lag 1, so the cut-off rule alone does not separate AR(1) from MA(1). The candidate models are **AR(1)**, **MA(1)** and **ARMA(1,1)**.
 
 ::: callout-note
-When both ACF and PACF show $k$ significant spikes at the same lags, the series is best described by an ARMA model. Here $k=1$ at lag 1, so **ARMA(1,1)** is the starting candidate.
+An ARMA model is indicated when **both** the ACF and the PACF tail off, and the plots then do not give $p$ and $q$ directly. When the plots do not point to one model, as in this example, fit the candidates, compare them with AICc or BIC, and check the residuals of the chosen model.
 :::
 
 ------------------------------------------------------------------------
@@ -1023,7 +1025,7 @@ Since $p$-value $\leq 0.05$, we **reject** $H_0$ — the differenced series is *
 
 ```{r}
 #| label: fig-snp-acf-diff
-#| fig-cap: "ACF (left) and PACF (right) of the first-differenced S&P 500 series. One significant spike at lag 3 on the ACF suggests MA(1); significant spikes at lags 3 and 8 on the PACF suggest AR(2). Suggested model: ARIMA(2,1,1)."
+#| fig-cap: "ACF (left) and PACF (right) of the first-differenced S&P 500 series. Lags 1 and 2 are inside the bounds in both plots. The ACF is significant only at lag 3, and the PACF at lags 3 and 7, so there is no clear cut-off pattern."
 #| fig-height: 4
 
 p_acf_d  <- ggAcf(diff_snp,  lag.max = 30, na.action = na.omit) +
@@ -1033,7 +1035,9 @@ p_pacf_d <- ggPacf(diff_snp, lag.max = 30, na.action = na.omit) +
 grid.arrange(p_acf_d, p_pacf_d, ncol = 2)
 ```
 
-**Suggested model:** ARIMA(2,1,1)
+**Reading the plots.** The significant spikes are small and do not start at lag 1. Taken literally, the cut-off rule would point to a lag of 3 or more (for example MA(3) or AR(3), or even AR(7)). It is also plausible that these are chance spikes and the differenced series is close to white noise. The plots therefore do not identify one model clearly.
+
+**Working model:** ARIMA(2,1,1), a low-order mixed model used to demonstrate the remaining stages.
 
 Competing models to compare: ARIMA(1,1,0) and ARIMA(2,1,2).
 
@@ -1187,7 +1191,7 @@ The model with the lowest AIC/BIC is normally preferred. Here the three models a
 ::: callout-note
 **Why ARIMA(2,1,1) is still used in this chapter.**
 
--   It is the model **identified from the ACF and PACF** in Stage 1, so carrying it through validation and forecasting shows the complete Box-Jenkins procedure from start to finish.
+-   It is the **working model** chosen in Stage 1, so carrying it through validation and forecasting shows the complete Box-Jenkins procedure from start to finish. The ACF and PACF do not single it out, because neither shows a clear cut-off.
 -   The differences in AIC and BIC are small, and the alternatives do not forecast meaningfully better: on the evaluation set the three models have similar errors (see @tbl-candidate-models in the "Read further" box below).
 -   At 20 lags it passes the residual check: the Ljung-Box test and the residual ACF below show that its residuals behave like white noise. This verdict is sensitive to the number of lags (see the box on Ljung-Box lags in the SARIMA section).
 
@@ -1207,7 +1211,7 @@ which superficially resembles ARMA(1,1) but is not a genuinely different model. 
 ::: {.callout-tip collapse="true"}
 ### Read further: building a candidate model table (click to expand)
 
-Instead of fitting one model, fit a small set of **candidates** and compare them side by side. The candidates below are the model suggested by the ACF/PACF (ARIMA(2,1,1)), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:
+Instead of fitting one model, fit a small set of **candidates** and compare them side by side. The candidates below are the working model ARIMA(2,1,1), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:
 
 -   **$d$ is fixed at 1** (decided in Stage 1). AIC, AICc and BIC can only be compared between models with the *same* differencing.
 -   **Every model is fitted without a constant** (`0 +` in the formula), so that none of them silently includes a drift term.
@@ -1220,7 +1224,7 @@ eva_y <- as.numeric(eva_snp)
 
 cands <- est_tbl |> model(
   `ARIMA(0,1,0)`            = ARIMA(value ~ 0 + pdq(0,1,0)),   # random walk benchmark
-  `ARIMA(2,1,1)`            = ARIMA(value ~ 0 + pdq(2,1,1)),   # suggested by ACF/PACF
+  `ARIMA(2,1,1)`            = ARIMA(value ~ 0 + pdq(2,1,1)),   # working model
   `ARIMA(1,1,0)`            = ARIMA(value ~ 0 + pdq(1,1,0)),
   `ARIMA(0,1,1)`            = ARIMA(value ~ 0 + pdq(0,1,1)),
   `ARIMA(1,1,1)`            = ARIMA(value ~ 0 + pdq(1,1,1)),
@@ -1266,7 +1270,7 @@ knitr::kable(cand_tbl, digits = c(0, 1, 1, 3, 1),
 -   **The residual check cannot separate the models.** Every candidate passes the Ljung-Box test at 20 lags ($p > 0.05$).
 -   **AICc and BIC disagree.** AICc favours the largest automatic model, whereas BIC, which penalises extra parameters more heavily, favours the simplest one, the random walk ARIMA(0,1,0).
 -   **The best in-sample fit is not the best forecaster.** The automatic full search has the lowest AICc but by far the worst test RMSE (about 214, against roughly 97–104 for every other model).
--   **Extra terms buy very little.** The random walk, with no estimated parameters, forecasts about as well as the ARIMA(2,1,1) suggested by the ACF/PACF. On this series, the ACF/PACF suggestion is a sensible starting point but not clearly better than its simpler neighbours.
+-   **Extra terms buy very little.** The random walk, with no estimated parameters, forecasts about as well as the working model ARIMA(2,1,1). On this series, ARIMA(2,1,1) is a reasonable starting point but not clearly better than its simpler neighbours.
 -   **Beware of parameter redundancy.** The ARIMA(1,1,1) has a good AICc, but its AR and MA estimates almost cancel each other:
 
 ```{r}
@@ -1570,16 +1574,18 @@ grid.arrange(p_acf_w, p_pacf_w, ncol = 2)
 
 **Reading the plots:**
 
-| Plot | Significant spike location | Interpretation   |
-|:----:|:---------------------------|:-----------------|
-| ACF  | Lag 1 (non-seasonal)       | MA(1) → $q = 1$  |
-| ACF  | Lag 12 (seasonal)          | SMA(1) → $Q = 1$ |
-| PACF | Lag 1 (non-seasonal)       | AR(1) → $p = 1$  |
-| PACF | Lag 12 (seasonal)          | SAR(1) → $P = 1$ |
+| Plot | Significant spike location | Interpretation |
+|:--:|:---|:---|
+| ACF | Lag 2 (non-seasonal), nothing after it at low lags | Cuts off after lag 2 → $q = 2$ |
+| PACF | Lags 2 and 4, fading | Treated as tailing off → $p = 0$ |
+| ACF | Lag 12 (seasonal), nothing at lag 24 | Cuts off after the first seasonal lag → $Q = 1$ |
+| PACF | Lag 12, shrinking at lags 24 and 36 | Tails off at the seasonal lags → $P = 0$ |
 
-**Suggested model:** SARIMA$(1,1,1)(1,1,1)_{12}$
+Lag 1 is **not** significant in either plot. The smaller spikes at lag 14 (ACF) and lag 10 (PACF) are treated as chance. The non-seasonal reading is a judgement: the PACF could also be read as suggesting AR terms, so models with AR terms are kept as competitors.
 
-Competing models: SARIMA$(2,1,2)(1,1,1)_{12}$ and SARIMA$(1,1,0)(1,1,1)_{12}$
+**Suggested model:** SARIMA$(0,1,2)(0,1,1)_{12}$
+
+Competing models: SARIMA$(1,1,1)(1,1,1)_{12}$, SARIMA$(2,1,2)(1,1,1)_{12}$ and SARIMA$(1,1,0)(1,1,1)_{12}$
 
 ------------------------------------------------------------------------
 
@@ -1596,17 +1602,15 @@ ipi_tbl  <- as_tsibble(ipi_ts)
 smodel1 <- sest_tbl |> model(ARIMA(value ~ pdq(1,1,1) + PDQ(1,1,1)))
 smodel2 <- sest_tbl |> model(ARIMA(value ~ pdq(2,1,2) + PDQ(1,1,1)))
 smodel3 <- sest_tbl |> model(ARIMA(value ~ pdq(1,1,0) + PDQ(1,1,1)))
+smodel4 <- sest_tbl |> model(ARIMA(value ~ pdq(0,1,2) + PDQ(0,1,1)))  # suggested model
 
-report(smodel1)
+report(smodel4)
 ```
 
-**Estimated equation for SARIMA**$(1,1,1)(1,1,1)_{12}$:
+**Estimated equation for SARIMA**$(0,1,2)(0,1,1)_{12}$:
 
 $$
-\begin{aligned}
-&(1 - \hat\phi_1 B)(1 - B)(1 - \hat\Phi_1 B^{12})(1 - B^{12})\,y_t \\
-&\quad = (1 + \hat\theta_1 B)(1 + \hat\Theta_1 B^{12})\,\varepsilon_t
-\end{aligned} \tag{31}
+(1 - B)(1 - B^{12})\,y_t = (1 + \hat\theta_1 B + \hat\theta_2 B^2)(1 + \hat\Theta_1 B^{12})\,\varepsilon_t \tag{31}
 $$
 
 ::: callout-tip
@@ -1652,14 +1656,14 @@ $$
 
 ```{r}
 #| label: fig-sarima-resid
-#| fig-cap: "ACF (left) and PACF (right) of residuals from SARIMA$(1,1,1)(1,1,1)_{12}$. Residuals should have no significant spikes — confirming white noise."
+#| fig-cap: "ACF (left) and PACF (right) of residuals from SARIMA$(0,1,2)(0,1,1)_{12}$. Residuals should have no significant spikes — confirming white noise."
 #| fig-height: 4
 
-se1 <- residuals(smodel1)
+se4 <- residuals(smodel4)
 
-p_ra  <- ggAcf(se1$.resid,  lag.max = 48) +
+p_ra  <- ggAcf(se4$.resid,  lag.max = 48) +
   labs(title = "Residual ACF")  + theme_minimal(base_size = 12)
-p_rpa <- ggPacf(se1$.resid, lag.max = 48) +
+p_rpa <- ggPacf(se4$.resid, lag.max = 48) +
   labs(title = "Residual PACF") + theme_minimal(base_size = 12)
 grid.arrange(p_ra, p_rpa, ncol = 2)
 ```
@@ -1714,6 +1718,8 @@ lb_at <- function(res, fitdf, lags)
 lb_sens <- rbind(
   data.frame(Model = "ARIMA(2,1,1), S&P 500", h = c(10, 20, 30),
              p = lb_at(resid211$.resid, 3, c(10, 20, 30))),
+  data.frame(Model = "SARIMA(0,1,2)(0,1,1)[12]", h = c(12, 16, 24),
+             p = lb_at(residuals(smodel4)$.resid, 3, c(12, 16, 24))),
   data.frame(Model = "SARIMA(1,1,1)(1,1,1)[12]", h = c(12, 16, 24),
              p = lb_at(residuals(smodel1)$.resid, 4, c(12, 16, 24))),
   data.frame(Model = "SARIMA(2,1,2)(1,1,1)[12]", h = c(12, 16, 24),
@@ -1729,7 +1735,7 @@ knitr::kable(lb_sens, digits = 3, row.names = FALSE,
 
 -   **ARIMA(2,1,1) on the S&P series** is rejected at $h = 10$ but not at $h = 20$ or $h = 30$. The chapter uses $h = 20$.
 -   **SARIMA(1,1,0)(1,1,1)** passes at $h = 24$ (the $2m$ setting used in this chapter) but is rejected at $h = 12$ and $h = 16$, and $h = 16$ is the $T/5$ limit here. Its "white noise" verdict is therefore fragile.
--   **The other two seasonal models** give the same verdict at every lag setting.
+-   **The other three seasonal models** give the same verdict at every lag setting.
 
 A decision that holds at several values of $h$ is much more convincing than one that holds at a single value, so report the lags used and, where the verdict is borderline, say so.
 :::
@@ -1738,7 +1744,7 @@ A decision that holds at several values of $h$ is much more convincing than one 
 #| label: ljungbox-sarima
 #| echo: true
 
-Box.test(se1$.resid, lag = 24, type = "Ljung-Box", fitdf = 4)
+Box.test(se4$.resid, lag = 24, type = "Ljung-Box", fitdf = 3)
 ```
 
 #### Model Comparison
@@ -1747,12 +1753,14 @@ Box.test(se1$.resid, lag = 24, type = "Ljung-Box", fitdf = 4)
 #| label: sarima-comparison
 #| echo: true
 
-# Ljung-Box p-values for all three models
+# Ljung-Box p-values for all four models
 lb_results <- data.frame(
-  Model = c("SARIMA(1,1,1)(1,1,1)[12]",
+  Model = c("SARIMA(0,1,2)(0,1,1)[12]",
+            "SARIMA(1,1,1)(1,1,1)[12]",
             "SARIMA(2,1,2)(1,1,1)[12]",
             "SARIMA(1,1,0)(1,1,1)[12]"),
   p_value = c(
+    Box.test(residuals(smodel4)$.resid, lag=24, type="Ljung-Box", fitdf=3)$p.value,
     Box.test(residuals(smodel1)$.resid, lag=24, type="Ljung-Box", fitdf=4)$p.value,
     Box.test(residuals(smodel2)$.resid, lag=24, type="Ljung-Box", fitdf=6)$p.value,
     Box.test(residuals(smodel3)$.resid, lag=24, type="Ljung-Box", fitdf=3)$p.value
@@ -1772,6 +1780,7 @@ All models that pass the Ljung-Box test are candidate models. Select the best us
 #| echo: true
 
 bind_rows(
+  glance(smodel4) |> mutate(Model = "SARIMA(0,1,2)(0,1,1)[12]"),
   glance(smodel1) |> mutate(Model = "SARIMA(1,1,1)(1,1,1)[12]"),
   glance(smodel2) |> mutate(Model = "SARIMA(2,1,2)(1,1,1)[12]"),
   glance(smodel3) |> mutate(Model = "SARIMA(1,1,0)(1,1,1)[12]")
@@ -1780,7 +1789,31 @@ bind_rows(
   arrange(AIC)
 ```
 
-The model with the **lowest AIC, AICc, and BIC** is selected as the best model.
+The model with the **lowest AIC, AICc, and BIC** is selected as the best model. Here that is SARIMA$(0,1,2)(0,1,1)_{12}$, the model read from the ACF and PACF.
+
+#### Hold-out Check
+
+```{r}
+#| label: sarima-holdout
+#| echo: true
+
+sfits <- sest_tbl |> model(
+  `SARIMA(0,1,2)(0,1,1)[12]` = ARIMA(value ~ pdq(0,1,2) + PDQ(0,1,1)),
+  `SARIMA(1,1,1)(1,1,1)[12]` = ARIMA(value ~ pdq(1,1,1) + PDQ(1,1,1)),
+  `SARIMA(2,1,2)(1,1,1)[12]` = ARIMA(value ~ pdq(2,1,2) + PDQ(1,1,1)),
+  `SARIMA(1,1,0)(1,1,1)[12]` = ARIMA(value ~ pdq(1,1,0) + PDQ(1,1,1))
+)
+
+sfits |>
+  forecast(h = nrow(seva_tbl)) |>
+  accuracy(seva_tbl) |>
+  select(.model, RMSE, MAE, MAPE) |>
+  arrange(RMSE)
+```
+
+::: callout-note
+**The lowest AICc is not the best forecaster here.** SARIMA$(0,1,2)(0,1,1)_{12}$ fits the estimation data best, but on the held-out months its errors are more than twice those of SARIMA$(1,1,0)(1,1,1)_{12}$ and SARIMA$(1,1,1)(1,1,1)_{12}$. This is a single split with a long forecast horizon, so it is not decisive. The chapter selects by AIC and BIC. If forecast accuracy matters most, compare the models on hold-out data, preferably from several forecast origins, and state which criterion was used.
+:::
 
 ------------------------------------------------------------------------
 
@@ -1794,14 +1827,14 @@ Use the best model (refitted to the full IPI series) to generate a 12-step-ahead
 #| fig-height: 5
 
 # Identify best model (lowest AIC among those with white noise residuals)
-best_sarima <- sest_tbl |> model(ARIMA(value ~ pdq(2,1,2) + PDQ(1,1,1)))
+best_sarima <- sest_tbl |> model(ARIMA(value ~ pdq(0,1,2) + PDQ(0,1,1)))
 
 best_sarima |>
   refit(ipi_tbl) |>
   forecast(h = 12) |>
   autoplot(ipi_tbl, level = c(80, 95)) +
   labs(title = "Malaysia IPI Manufacturing - 12-Month Ahead Forecast",
-       subtitle = "SARIMA(2,1,2)(1,1,1)[12]",
+       subtitle = "SARIMA(0,1,2)(0,1,1)[12]",
        x = "Year", y = "Index") +
   theme_minimal(base_size = 12)
 ```

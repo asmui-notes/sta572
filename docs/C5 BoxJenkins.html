@@ -287,6 +287,7 @@ window.Quarto = {
   <li><a href="#acf-and-pacf-of-residuals" id="toc-acf-and-pacf-of-residuals" class="nav-link" data-scroll-target="#acf-and-pacf-of-residuals">ACF and PACF of Residuals</a></li>
   <li><a href="#ljung-box-test-1" id="toc-ljung-box-test-1" class="nav-link" data-scroll-target="#ljung-box-test-1">Ljung-Box Test</a></li>
   <li><a href="#model-comparison" id="toc-model-comparison" class="nav-link" data-scroll-target="#model-comparison">Model Comparison</a></li>
+  <li><a href="#hold-out-check" id="toc-hold-out-check" class="nav-link" data-scroll-target="#hold-out-check">Hold-out Check</a></li>
   </ul></li>
   <li><a href="#stage-4-model-application-forecasting-sarima" id="toc-stage-4-model-application-forecasting-sarima" class="nav-link" data-scroll-target="#stage-4-model-application-forecasting-sarima"><span class="header-section-number">5.7.4</span> Stage 4 — Model Application: Forecasting (SARIMA)</a></li>
   </ul></li>
@@ -1403,24 +1404,25 @@ r_k = 0 \ \text{ for } k \geq 3
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><strong>AR(</strong><span class="math inline">\(p\)</span>)</td>
-<td style="text-align: left;">The coefficients show a decay pattern</td>
-<td style="text-align: left;">There are <span class="math inline">\(k\)</span> significant spike(s)</td>
-<td style="text-align: left;">If the PACF shows that there is one significant spike observed at lag 1 and ACF exhibits a decay pattern, the suggested model is AR(1).</td>
+<td style="text-align: left;">Tails off (decays)</td>
+<td style="text-align: left;">Cuts off after lag <span class="math inline">\(p\)</span></td>
+<td style="text-align: left;">The PACF is significant at lags 1 and 2 only and the ACF decays: the suggested model is AR(2).</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>MA(</strong><span class="math inline">\(q\)</span>)</td>
-<td style="text-align: left;">There are <span class="math inline">\(k\)</span> significant spike(s)</td>
-<td style="text-align: left;">The coefficients show a decay pattern</td>
-<td style="text-align: left;">If the ACF shows that there is one significant spike observed at lag 1 and PACF exhibits a decay pattern, the suggested model is MA(1).</td>
+<td style="text-align: left;">Cuts off after lag <span class="math inline">\(q\)</span></td>
+<td style="text-align: left;">Tails off (decays)</td>
+<td style="text-align: left;">The ACF is significant at lag 1 only and the PACF decays: the suggested model is MA(1).</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>ARMA(</strong><span class="math inline">\(p\)</span>,<span class="math inline">\(q\)</span>)</td>
-<td style="text-align: left;">There are <span class="math inline">\(k\)</span> significant spike(s)</td>
-<td style="text-align: left;">There are <span class="math inline">\(k\)</span> significant spike(s)</td>
-<td style="text-align: left;">If the ACF shows that there is one significant spike observed at lag 1 and PACF shows that there is one significant spike observed at lag 1, the suggested model is ARMA(1,1).</td>
+<td style="text-align: left;">Tails off (decays)</td>
+<td style="text-align: left;">Tails off (decays)</td>
+<td style="text-align: left;">Both decay with no clear cut-off: start with ARMA(1,1) and compare it with neighbouring orders.</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Cuts off</strong> means the spikes are significant up to a certain lag and then stay inside the bounds. The order is that <strong>last lag</strong>, not the number of significant spikes. For example, PACF spikes at lags 1 and 5 do not indicate AR(2): either the lag 5 spike is chance, or the order reaches 5. <strong>Tails off</strong> means the spikes shrink gradually towards zero.</p>
 <section id="example-constructing-acf-and-pacf-plots-from-a-table" class="level4">
 <h4 class="anchored" data-anchor-id="example-constructing-acf-and-pacf-plots-from-a-table">Example: Constructing ACF and PACF Plots from a Table</h4>
 <p>For a time series with <span class="math inline">\(T = 100\)</span> observations, the sample ACF and PACF values at lags 1 to 7 are given as:</p>
@@ -1519,7 +1521,7 @@ Figure&nbsp;5: ACF (left) and PACF (right) plots constructed from the table of v
 <ul>
 <li><strong>ACF:</strong> Lag 1 (0.35) exceeds the bound of ±0.196 → significant. Lags 2–7 are within bounds → ACF cuts off after lag 1. This is consistent with an <strong>MA(1)</strong> pattern.</li>
 <li><strong>PACF:</strong> Lag 1 (0.25) exceeds the bound → significant. Lags 2–7 are within bounds → PACF cuts off after lag 1. This is consistent with an <strong>AR(1)</strong> pattern.</li>
-<li>Both ACF and PACF show only one significant spike at lag 1 → the suggested model is <strong>ARMA(1,1)</strong>.</li>
+<li>Each plot cuts off after lag 1, so the cut-off rule alone does not separate AR(1) from MA(1). The candidate models are <strong>AR(1)</strong>, <strong>MA(1)</strong> and <strong>ARMA(1,1)</strong>.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1531,7 +1533,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>When both ACF and PACF show <span class="math inline">\(k\)</span> significant spikes at the same lags, the series is best described by an ARMA model. Here <span class="math inline">\(k=1\)</span> at lag 1, so <strong>ARMA(1,1)</strong> is the starting candidate.</p>
+<p>An ARMA model is indicated when <strong>both</strong> the ACF and the PACF tail off, and the plots then do not give <span class="math inline">\(p\)</span> and <span class="math inline">\(q\)</span> directly. When the plots do not point to one model, as in this example, fit the candidates, compare them with AICc or BIC, and check the residuals of the chosen model.</p>
 </div>
 </div>
 <hr>
@@ -1752,13 +1754,14 @@ alternative hypothesis: stationary</code></pre>
 <img src="C5-BoxJenkins_files/figure-html/fig-snp-acf-diff-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-snp-acf-diff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10: ACF (left) and PACF (right) of the first-differenced S&amp;P 500 series. One significant spike at lag 3 on the ACF suggests MA(1); significant spikes at lags 3 and 8 on the PACF suggest AR(2). Suggested model: ARIMA(2,1,1).
+Figure&nbsp;10: ACF (left) and PACF (right) of the first-differenced S&amp;P 500 series. Lags 1 and 2 are inside the bounds in both plots. The ACF is significant only at lag 3, and the PACF at lags 3 and 7, so there is no clear cut-off pattern.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p><strong>Suggested model:</strong> ARIMA(2,1,1)</p>
+<p><strong>Reading the plots.</strong> The significant spikes are small and do not start at lag 1. Taken literally, the cut-off rule would point to a lag of 3 or more (for example MA(3) or AR(3), or even AR(7)). It is also plausible that these are chance spikes and the differenced series is close to white noise. The plots therefore do not identify one model clearly.</p>
+<p><strong>Working model:</strong> ARIMA(2,1,1), a low-order mixed model used to demonstrate the remaining stages.</p>
 <p>Competing models to compare: ARIMA(1,1,0) and ARIMA(2,1,2).</p>
 <hr>
 </section>
@@ -1982,7 +1985,7 @@ Note
 <div class="callout-body-container callout-body">
 <p><strong>Why ARIMA(2,1,1) is still used in this chapter.</strong></p>
 <ul>
-<li>It is the model <strong>identified from the ACF and PACF</strong> in Stage 1, so carrying it through validation and forecasting shows the complete Box-Jenkins procedure from start to finish.</li>
+<li>It is the <strong>working model</strong> chosen in Stage 1, so carrying it through validation and forecasting shows the complete Box-Jenkins procedure from start to finish. The ACF and PACF do not single it out, because neither shows a clear cut-off.</li>
 <li>The differences in AIC and BIC are small, and the alternatives do not forecast meaningfully better: on the evaluation set the three models have similar errors (see <a href="#tbl-candidate-models" class="quarto-xref">Table&nbsp;1</a> in the “Read further” box below).</li>
 <li>At 20 lags it passes the residual check: the Ljung-Box test and the residual ACF below show that its residuals behave like white noise. This verdict is sensitive to the number of lags (see the box on Ljung-Box lags in the SARIMA section).</li>
 </ul>
@@ -2009,7 +2012,7 @@ Read further: building a candidate model table (click to expand)
 </div>
 <div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Instead of fitting one model, fit a small set of <strong>candidates</strong> and compare them side by side. The candidates below are the model suggested by the ACF/PACF (ARIMA(2,1,1)), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:</p>
+<p>Instead of fitting one model, fit a small set of <strong>candidates</strong> and compare them side by side. The candidates below are the working model ARIMA(2,1,1), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:</p>
 <ul>
 <li><strong><span class="math inline">\(d\)</span> is fixed at 1</strong> (decided in Stage 1). AIC, AICc and BIC can only be compared between models with the <em>same</em> differencing.</li>
 <li><strong>Every model is fitted without a constant</strong> (<code>0 +</code> in the formula), so that none of them silently includes a drift term.</li>
@@ -2021,7 +2024,7 @@ Read further: building a candidate model table (click to expand)
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>cands <span class="ot">&lt;-</span> est_tbl <span class="sc">|&gt;</span> <span class="fu">model</span>(</span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">ARIMA(0,1,0)</span><span class="st">`</span>            <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> <span class="fu">pdq</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">0</span>)),   <span class="co"># random walk benchmark</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">ARIMA(2,1,1)</span><span class="st">`</span>            <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> <span class="fu">pdq</span>(<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">1</span>)),   <span class="co"># suggested by ACF/PACF</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">ARIMA(2,1,1)</span><span class="st">`</span>            <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> <span class="fu">pdq</span>(<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">1</span>)),   <span class="co"># working model</span></span>
 <span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">ARIMA(1,1,0)</span><span class="st">`</span>            <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> <span class="fu">pdq</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>)),</span>
 <span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">ARIMA(0,1,1)</span><span class="st">`</span>            <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> <span class="fu">pdq</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>)),</span>
 <span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">ARIMA(1,1,1)</span><span class="st">`</span>            <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> <span class="fu">pdq</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>)),</span>
@@ -2161,7 +2164,7 @@ Table&nbsp;1: Candidate non-seasonal models for the S&amp;P 500 series, fitted o
 <li><strong>The residual check cannot separate the models.</strong> Every candidate passes the Ljung-Box test at 20 lags (<span class="math inline">\(p &gt; 0.05\)</span>).</li>
 <li><strong>AICc and BIC disagree.</strong> AICc favours the largest automatic model, whereas BIC, which penalises extra parameters more heavily, favours the simplest one, the random walk ARIMA(0,1,0).</li>
 <li><strong>The best in-sample fit is not the best forecaster.</strong> The automatic full search has the lowest AICc but by far the worst test RMSE (about 214, against roughly 97–104 for every other model).</li>
-<li><strong>Extra terms buy very little.</strong> The random walk, with no estimated parameters, forecasts about as well as the ARIMA(2,1,1) suggested by the ACF/PACF. On this series, the ACF/PACF suggestion is a sensible starting point but not clearly better than its simpler neighbours.</li>
+<li><strong>Extra terms buy very little.</strong> The random walk, with no estimated parameters, forecasts about as well as the working model ARIMA(2,1,1). On this series, ARIMA(2,1,1) is a reasonable starting point but not clearly better than its simpler neighbours.</li>
 <li><strong>Beware of parameter redundancy.</strong> The ARIMA(1,1,1) has a good AICc, but its AR and MA estimates almost cancel each other:</li>
 </ul>
 <div class="cell">
@@ -2605,6 +2608,11 @@ Figure&nbsp;17: ACF (left) and PACF (right) of the fully differenced IPI series 
 </div>
 <p><strong>Reading the plots:</strong></p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: center;">Plot</th>
@@ -2615,28 +2623,29 @@ Figure&nbsp;17: ACF (left) and PACF (right) of the fully differenced IPI series 
 <tbody>
 <tr class="odd">
 <td style="text-align: center;">ACF</td>
-<td style="text-align: left;">Lag 1 (non-seasonal)</td>
-<td style="text-align: left;">MA(1) → <span class="math inline">\(q = 1\)</span></td>
+<td style="text-align: left;">Lag 2 (non-seasonal), nothing after it at low lags</td>
+<td style="text-align: left;">Cuts off after lag 2 → <span class="math inline">\(q = 2\)</span></td>
 </tr>
 <tr class="even">
-<td style="text-align: center;">ACF</td>
-<td style="text-align: left;">Lag 12 (seasonal)</td>
-<td style="text-align: left;">SMA(1) → <span class="math inline">\(Q = 1\)</span></td>
+<td style="text-align: center;">PACF</td>
+<td style="text-align: left;">Lags 2 and 4, fading</td>
+<td style="text-align: left;">Treated as tailing off → <span class="math inline">\(p = 0\)</span></td>
 </tr>
 <tr class="odd">
-<td style="text-align: center;">PACF</td>
-<td style="text-align: left;">Lag 1 (non-seasonal)</td>
-<td style="text-align: left;">AR(1) → <span class="math inline">\(p = 1\)</span></td>
+<td style="text-align: center;">ACF</td>
+<td style="text-align: left;">Lag 12 (seasonal), nothing at lag 24</td>
+<td style="text-align: left;">Cuts off after the first seasonal lag → <span class="math inline">\(Q = 1\)</span></td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">PACF</td>
-<td style="text-align: left;">Lag 12 (seasonal)</td>
-<td style="text-align: left;">SAR(1) → <span class="math inline">\(P = 1\)</span></td>
+<td style="text-align: left;">Lag 12, shrinking at lags 24 and 36</td>
+<td style="text-align: left;">Tails off at the seasonal lags → <span class="math inline">\(P = 0\)</span></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Suggested model:</strong> SARIMA<span class="math inline">\((1,1,1)(1,1,1)_{12}\)</span></p>
-<p>Competing models: SARIMA<span class="math inline">\((2,1,2)(1,1,1)_{12}\)</span> and SARIMA<span class="math inline">\((1,1,0)(1,1,1)_{12}\)</span></p>
+<p>Lag 1 is <strong>not</strong> significant in either plot. The smaller spikes at lag 14 (ACF) and lag 10 (PACF) are treated as chance. The non-seasonal reading is a judgement: the PACF could also be read as suggesting AR terms, so models with AR terms are kept as competitors.</p>
+<p><strong>Suggested model:</strong> SARIMA<span class="math inline">\((0,1,2)(0,1,1)_{12}\)</span></p>
+<p>Competing models: SARIMA<span class="math inline">\((1,1,1)(1,1,1)_{12}\)</span>, SARIMA<span class="math inline">\((2,1,2)(1,1,1)_{12}\)</span> and SARIMA<span class="math inline">\((1,1,0)(1,1,1)_{12}\)</span></p>
 <hr>
 </section>
 </section>
@@ -2652,28 +2661,26 @@ Figure&nbsp;17: ACF (left) and PACF (right) of the fully differenced IPI series 
 <span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>smodel1 <span class="ot">&lt;-</span> sest_tbl <span class="sc">|&gt;</span> <span class="fu">model</span>(<span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>)))</span>
 <span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>smodel2 <span class="ot">&lt;-</span> sest_tbl <span class="sc">|&gt;</span> <span class="fu">model</span>(<span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">2</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>)))</span>
 <span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>smodel3 <span class="ot">&lt;-</span> sest_tbl <span class="sc">|&gt;</span> <span class="fu">model</span>(<span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>)))</span>
-<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a><span class="fu">report</span>(smodel1)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>smodel4 <span class="ot">&lt;-</span> sest_tbl <span class="sc">|&gt;</span> <span class="fu">model</span>(<span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">2</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>)))  <span class="co"># suggested model</span></span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a><span class="fu">report</span>(smodel4)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Series: value 
-Model: ARIMA(1,1,1)(1,1,1)[12] 
+Model: ARIMA(0,1,2)(0,1,1)[12] 
 
 Coefficients:
-          ar1     ma1     sar1     sma1
-      -0.3961  0.6660  -0.0953  -0.7322
-s.e.   0.2099  0.1593   0.3314   0.4365
+          ma1      ma2     sma1
+      -0.2480  -0.6588  -0.8799
+s.e.   0.1135   0.1054   0.3500
 
-sigma^2 estimated as 44.88:  log likelihood=-232.53
-AIC=475.05   AICc=476.01   BIC=486.23</code></pre>
+sigma^2 estimated as 30.46:  log likelihood=-223.42
+AIC=454.85   AICc=455.47   BIC=463.78</code></pre>
 </div>
 </div>
-<p><strong>Estimated equation for SARIMA</strong><span class="math inline">\((1,1,1)(1,1,1)_{12}\)</span>:</p>
+<p><strong>Estimated equation for SARIMA</strong><span class="math inline">\((0,1,2)(0,1,1)_{12}\)</span>:</p>
 <p><span class="math display">\[
-\begin{aligned}
-&amp;(1 - \hat\phi_1 B)(1 - B)(1 - \hat\Phi_1 B^{12})(1 - B^{12})\,y_t \\
-&amp;\quad = (1 + \hat\theta_1 B)(1 + \hat\Theta_1 B^{12})\,\varepsilon_t
-\end{aligned} \tag{31}
+(1 - B)(1 - B^{12})\,y_t = (1 + \hat\theta_1 B + \hat\theta_2 B^2)(1 + \hat\Theta_1 B^{12})\,\varepsilon_t \tag{31}
 \]</span></p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -2771,11 +2778,11 @@ Answer
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>se1 <span class="ot">&lt;-</span> <span class="fu">residuals</span>(smodel1)</span>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>se4 <span class="ot">&lt;-</span> <span class="fu">residuals</span>(smodel4)</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>p_ra  <span class="ot">&lt;-</span> <span class="fu">ggAcf</span>(se1<span class="sc">$</span>.resid,  <span class="at">lag.max =</span> <span class="dv">48</span>) <span class="sc">+</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>p_ra  <span class="ot">&lt;-</span> <span class="fu">ggAcf</span>(se4<span class="sc">$</span>.resid,  <span class="at">lag.max =</span> <span class="dv">48</span>) <span class="sc">+</span></span>
 <span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Residual ACF"</span>)  <span class="sc">+</span> <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>p_rpa <span class="ot">&lt;-</span> <span class="fu">ggPacf</span>(se1<span class="sc">$</span>.resid, <span class="at">lag.max =</span> <span class="dv">48</span>) <span class="sc">+</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>p_rpa <span class="ot">&lt;-</span> <span class="fu">ggPacf</span>(se4<span class="sc">$</span>.resid, <span class="at">lag.max =</span> <span class="dv">48</span>) <span class="sc">+</span></span>
 <span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Residual PACF"</span>) <span class="sc">+</span> <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span>
 <span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="fu">grid.arrange</span>(p_ra, p_rpa, <span class="at">ncol =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
@@ -2786,7 +2793,7 @@ Answer
 <img src="C5-BoxJenkins_files/figure-html/fig-sarima-resid-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sarima-resid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;18: ACF (left) and PACF (right) of residuals from SARIMA<span class="math inline">\((1,1,1)(1,1,1)_{12}\)</span>. Residuals should have no significant spikes — confirming white noise.
+Figure&nbsp;18: ACF (left) and PACF (right) of residuals from SARIMA<span class="math inline">\((0,1,2)(0,1,1)_{12}\)</span>. Residuals should have no significant spikes — confirming white noise.
 </figcaption>
 </figure>
 </div>
@@ -2859,17 +2866,19 @@ Read further: how many lags should the Ljung-Box test use? (click to expand)
 <span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>lb_sens <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
 <span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Model =</span> <span class="st">"ARIMA(2,1,1), S&amp;P 500"</span>, <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>),</span>
 <span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">p =</span> <span class="fu">lb_at</span>(resid211<span class="sc">$</span>.resid, <span class="dv">3</span>, <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>))),</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Model =</span> <span class="st">"SARIMA(1,1,1)(1,1,1)[12]"</span>, <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>),</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">p =</span> <span class="fu">lb_at</span>(<span class="fu">residuals</span>(smodel1)<span class="sc">$</span>.resid, <span class="dv">4</span>, <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>))),</span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Model =</span> <span class="st">"SARIMA(2,1,2)(1,1,1)[12]"</span>, <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>),</span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>             <span class="at">p =</span> <span class="fu">lb_at</span>(<span class="fu">residuals</span>(smodel2)<span class="sc">$</span>.resid, <span class="dv">6</span>, <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>))),</span>
-<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Model =</span> <span class="st">"SARIMA(1,1,0)(1,1,1)[12]"</span>, <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>),</span>
-<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>             <span class="at">p =</span> <span class="fu">lb_at</span>(<span class="fu">residuals</span>(smodel3)<span class="sc">$</span>.resid, <span class="dv">3</span>, <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>)))</span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>lb_sens<span class="sc">$</span>Conclusion <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(lb_sens<span class="sc">$</span>p <span class="sc">&gt;</span> <span class="fl">0.05</span>, <span class="st">"White noise"</span>, <span class="st">"Not white noise"</span>)</span>
-<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(lb_sens, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>             <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Model"</span>, <span class="st">"Lags h"</span>, <span class="st">"p-value"</span>, <span class="st">"Conclusion"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Model =</span> <span class="st">"SARIMA(0,1,2)(0,1,1)[12]"</span>, <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>),</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">p =</span> <span class="fu">lb_at</span>(<span class="fu">residuals</span>(smodel4)<span class="sc">$</span>.resid, <span class="dv">3</span>, <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>))),</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Model =</span> <span class="st">"SARIMA(1,1,1)(1,1,1)[12]"</span>, <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>),</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>             <span class="at">p =</span> <span class="fu">lb_at</span>(<span class="fu">residuals</span>(smodel1)<span class="sc">$</span>.resid, <span class="dv">4</span>, <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>))),</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Model =</span> <span class="st">"SARIMA(2,1,2)(1,1,1)[12]"</span>, <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>),</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>             <span class="at">p =</span> <span class="fu">lb_at</span>(<span class="fu">residuals</span>(smodel2)<span class="sc">$</span>.resid, <span class="dv">6</span>, <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>))),</span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Model =</span> <span class="st">"SARIMA(1,1,0)(1,1,1)[12]"</span>, <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>),</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>             <span class="at">p =</span> <span class="fu">lb_at</span>(<span class="fu">residuals</span>(smodel3)<span class="sc">$</span>.resid, <span class="dv">3</span>, <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">24</span>)))</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>lb_sens<span class="sc">$</span>Conclusion <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(lb_sens<span class="sc">$</span>p <span class="sc">&gt;</span> <span class="fl">0.05</span>, <span class="st">"White noise"</span>, <span class="st">"Not white noise"</span>)</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(lb_sens, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>             <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Model"</span>, <span class="st">"Lags h"</span>, <span class="st">"p-value"</span>, <span class="st">"Conclusion"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="tbl-lb-lag-sensitivity" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2907,54 +2916,72 @@ Table&nbsp;2: Ljung-Box p-value at different numbers of lags
 <td style="text-align: left;">White noise</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">SARIMA(0,1,2)(0,1,1)[12]</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.539</td>
+<td style="text-align: left;">White noise</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SARIMA(0,1,2)(0,1,1)[12]</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.621</td>
+<td style="text-align: left;">White noise</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SARIMA(0,1,2)(0,1,1)[12]</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: left;">White noise</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">SARIMA(1,1,1)(1,1,1)[12]</td>
 <td style="text-align: right;">12</td>
 <td style="text-align: right;">0.064</td>
 <td style="text-align: left;">White noise</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">SARIMA(1,1,1)(1,1,1)[12]</td>
 <td style="text-align: right;">16</td>
 <td style="text-align: right;">0.114</td>
 <td style="text-align: left;">White noise</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">SARIMA(1,1,1)(1,1,1)[12]</td>
 <td style="text-align: right;">24</td>
 <td style="text-align: right;">0.517</td>
 <td style="text-align: left;">White noise</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">SARIMA(2,1,2)(1,1,1)[12]</td>
 <td style="text-align: right;">12</td>
 <td style="text-align: right;">0.563</td>
 <td style="text-align: left;">White noise</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">SARIMA(2,1,2)(1,1,1)[12]</td>
 <td style="text-align: right;">16</td>
 <td style="text-align: right;">0.733</td>
 <td style="text-align: left;">White noise</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">SARIMA(2,1,2)(1,1,1)[12]</td>
 <td style="text-align: right;">24</td>
 <td style="text-align: right;">0.965</td>
 <td style="text-align: left;">White noise</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">SARIMA(1,1,0)(1,1,1)[12]</td>
 <td style="text-align: right;">12</td>
 <td style="text-align: right;">0.008</td>
 <td style="text-align: left;">Not white noise</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">SARIMA(1,1,0)(1,1,1)[12]</td>
 <td style="text-align: right;">16</td>
 <td style="text-align: right;">0.015</td>
 <td style="text-align: left;">Not white noise</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">SARIMA(1,1,0)(1,1,1)[12]</td>
 <td style="text-align: right;">24</td>
 <td style="text-align: right;">0.148</td>
@@ -2970,7 +2997,7 @@ Table&nbsp;2: Ljung-Box p-value at different numbers of lags
 <ul>
 <li><strong>ARIMA(2,1,1) on the S&amp;P series</strong> is rejected at <span class="math inline">\(h = 10\)</span> but not at <span class="math inline">\(h = 20\)</span> or <span class="math inline">\(h = 30\)</span>. The chapter uses <span class="math inline">\(h = 20\)</span>.</li>
 <li><strong>SARIMA(1,1,0)(1,1,1)</strong> passes at <span class="math inline">\(h = 24\)</span> (the <span class="math inline">\(2m\)</span> setting used in this chapter) but is rejected at <span class="math inline">\(h = 12\)</span> and <span class="math inline">\(h = 16\)</span>, and <span class="math inline">\(h = 16\)</span> is the <span class="math inline">\(T/5\)</span> limit here. Its “white noise” verdict is therefore fragile.</li>
-<li><strong>The other two seasonal models</strong> give the same verdict at every lag setting.</li>
+<li><strong>The other three seasonal models</strong> give the same verdict at every lag setting.</li>
 </ul>
 <p>A decision that holds at several values of <span class="math inline">\(h\)</span> is much more convincing than one that holds at a single value, so report the lags used and, where the verdict is borderline, say so.</p>
 </div>
@@ -2979,14 +3006,14 @@ Table&nbsp;2: Ljung-Box p-value at different numbers of lags
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Box.test</span>(se1<span class="sc">$</span>.resid, <span class="at">lag =</span> <span class="dv">24</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">4</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Box.test</span>(se4<span class="sc">$</span>.resid, <span class="at">lag =</span> <span class="dv">24</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Box-Ljung test
 
-data:  se1$.resid
-X-squared = 19.067, df = 20, p-value = 0.5174</code></pre>
+data:  se4$.resid
+X-squared = 13.183, df = 21, p-value = 0.9021</code></pre>
 </div>
 </div>
 </section>
@@ -2995,28 +3022,31 @@ X-squared = 19.067, df = 20, p-value = 0.5174</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ljung-Box p-values for all three models</span></span>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ljung-Box p-values for all four models</span></span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>lb_results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Model =</span> <span class="fu">c</span>(<span class="st">"SARIMA(1,1,1)(1,1,1)[12]"</span>,</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">"SARIMA(2,1,2)(1,1,1)[12]"</span>,</span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">"SARIMA(1,1,0)(1,1,1)[12]"</span>),</span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">p_value =</span> <span class="fu">c</span>(</span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Box.test</span>(<span class="fu">residuals</span>(smodel1)<span class="sc">$</span>.resid, <span class="at">lag=</span><span class="dv">24</span>, <span class="at">type=</span><span class="st">"Ljung-Box"</span>, <span class="at">fitdf=</span><span class="dv">4</span>)<span class="sc">$</span>p.value,</span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Box.test</span>(<span class="fu">residuals</span>(smodel2)<span class="sc">$</span>.resid, <span class="at">lag=</span><span class="dv">24</span>, <span class="at">type=</span><span class="st">"Ljung-Box"</span>, <span class="at">fitdf=</span><span class="dv">6</span>)<span class="sc">$</span>p.value,</span>
-<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Box.test</span>(<span class="fu">residuals</span>(smodel3)<span class="sc">$</span>.resid, <span class="at">lag=</span><span class="dv">24</span>, <span class="at">type=</span><span class="st">"Ljung-Box"</span>, <span class="at">fitdf=</span><span class="dv">3</span>)<span class="sc">$</span>p.value</span>
-<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>lb_results<span class="sc">$</span>Decision <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(lb_results<span class="sc">$</span>p_value <span class="sc">&gt;</span> <span class="fl">0.05</span>,</span>
-<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>                              <span class="st">"Fail to reject H0"</span>, <span class="st">"Reject H0"</span>)</span>
-<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>lb_results<span class="sc">$</span>Conclusion <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(lb_results<span class="sc">$</span>p_value <span class="sc">&gt;</span> <span class="fl">0.05</span>,</span>
-<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"White noise"</span>, <span class="st">"Not white noise"</span>)</span>
-<span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(lb_results)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Model =</span> <span class="fu">c</span>(<span class="st">"SARIMA(0,1,2)(0,1,1)[12]"</span>,</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">"SARIMA(1,1,1)(1,1,1)[12]"</span>,</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">"SARIMA(2,1,2)(1,1,1)[12]"</span>,</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"SARIMA(1,1,0)(1,1,1)[12]"</span>),</span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">p_value =</span> <span class="fu">c</span>(</span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Box.test</span>(<span class="fu">residuals</span>(smodel4)<span class="sc">$</span>.resid, <span class="at">lag=</span><span class="dv">24</span>, <span class="at">type=</span><span class="st">"Ljung-Box"</span>, <span class="at">fitdf=</span><span class="dv">3</span>)<span class="sc">$</span>p.value,</span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Box.test</span>(<span class="fu">residuals</span>(smodel1)<span class="sc">$</span>.resid, <span class="at">lag=</span><span class="dv">24</span>, <span class="at">type=</span><span class="st">"Ljung-Box"</span>, <span class="at">fitdf=</span><span class="dv">4</span>)<span class="sc">$</span>p.value,</span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Box.test</span>(<span class="fu">residuals</span>(smodel2)<span class="sc">$</span>.resid, <span class="at">lag=</span><span class="dv">24</span>, <span class="at">type=</span><span class="st">"Ljung-Box"</span>, <span class="at">fitdf=</span><span class="dv">6</span>)<span class="sc">$</span>p.value,</span>
+<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Box.test</span>(<span class="fu">residuals</span>(smodel3)<span class="sc">$</span>.resid, <span class="at">lag=</span><span class="dv">24</span>, <span class="at">type=</span><span class="st">"Ljung-Box"</span>, <span class="at">fitdf=</span><span class="dv">3</span>)<span class="sc">$</span>p.value</span>
+<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>lb_results<span class="sc">$</span>Decision <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(lb_results<span class="sc">$</span>p_value <span class="sc">&gt;</span> <span class="fl">0.05</span>,</span>
+<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a>                              <span class="st">"Fail to reject H0"</span>, <span class="st">"Reject H0"</span>)</span>
+<span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a>lb_results<span class="sc">$</span>Conclusion <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(lb_results<span class="sc">$</span>p_value <span class="sc">&gt;</span> <span class="fl">0.05</span>,</span>
+<span id="cb48-17"><a href="#cb48-17" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"White noise"</span>, <span class="st">"Not white noise"</span>)</span>
+<span id="cb48-18"><a href="#cb48-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(lb_results)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>                     Model   p_value          Decision  Conclusion
-1 SARIMA(1,1,1)(1,1,1)[12] 0.5174481 Fail to reject H0 White noise
-2 SARIMA(2,1,2)(1,1,1)[12] 0.9650902 Fail to reject H0 White noise
-3 SARIMA(1,1,0)(1,1,1)[12] 0.1480511 Fail to reject H0 White noise</code></pre>
+1 SARIMA(0,1,2)(0,1,1)[12] 0.9020630 Fail to reject H0 White noise
+2 SARIMA(1,1,1)(1,1,1)[12] 0.5174481 Fail to reject H0 White noise
+3 SARIMA(2,1,2)(1,1,1)[12] 0.9650902 Fail to reject H0 White noise
+4 SARIMA(1,1,0)(1,1,1)[12] 0.1480511 Fail to reject H0 White noise</code></pre>
 </div>
 </div>
 <p>All models that pass the Ljung-Box test are candidate models. Select the best using AIC/BIC:</p>
@@ -3024,23 +3054,67 @@ X-squared = 19.067, df = 20, p-value = 0.5174</code></pre>
 <details class="code-fold">
 <summary>Show R Code</summary>
 <div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(smodel1) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"SARIMA(1,1,1)(1,1,1)[12]"</span>),</span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(smodel2) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"SARIMA(2,1,2)(1,1,1)[12]"</span>),</span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(smodel3) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"SARIMA(1,1,0)(1,1,1)[12]"</span>)</span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Model, AIC, AICc, BIC) <span class="sc">|&gt;</span></span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(AIC)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(smodel4) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"SARIMA(0,1,2)(0,1,1)[12]"</span>),</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(smodel1) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"SARIMA(1,1,1)(1,1,1)[12]"</span>),</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(smodel2) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"SARIMA(2,1,2)(1,1,1)[12]"</span>),</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(smodel3) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"SARIMA(1,1,0)(1,1,1)[12]"</span>)</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Model, AIC, AICc, BIC) <span class="sc">|&gt;</span></span>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(AIC)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 4
+<pre><code># A tibble: 4 × 4
   Model                      AIC  AICc   BIC
   &lt;chr&gt;                    &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
-1 SARIMA(2,1,2)(1,1,1)[12]  457.  459.  473.
-2 SARIMA(1,1,1)(1,1,1)[12]  475.  476.  486.
-3 SARIMA(1,1,0)(1,1,1)[12]  478.  479.  487.</code></pre>
+1 SARIMA(0,1,2)(0,1,1)[12]  455.  455.  464.
+2 SARIMA(2,1,2)(1,1,1)[12]  457.  459.  473.
+3 SARIMA(1,1,1)(1,1,1)[12]  475.  476.  486.
+4 SARIMA(1,1,0)(1,1,1)[12]  478.  479.  487.</code></pre>
 </div>
 </div>
-<p>The model with the <strong>lowest AIC, AICc, and BIC</strong> is selected as the best model.</p>
+<p>The model with the <strong>lowest AIC, AICc, and BIC</strong> is selected as the best model. Here that is SARIMA<span class="math inline">\((0,1,2)(0,1,1)_{12}\)</span>, the model read from the ACF and PACF.</p>
+</section>
+<section id="hold-out-check" class="level4">
+<h4 class="anchored" data-anchor-id="hold-out-check">Hold-out Check</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R Code</summary>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>sfits <span class="ot">&lt;-</span> sest_tbl <span class="sc">|&gt;</span> <span class="fu">model</span>(</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SARIMA(0,1,2)(0,1,1)[12]</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">2</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>)),</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SARIMA(1,1,1)(1,1,1)[12]</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>)),</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SARIMA(2,1,2)(1,1,1)[12]</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">2</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>)),</span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SARIMA(1,1,0)(1,1,1)[12]</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>sfits <span class="sc">|&gt;</span></span>
+<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">forecast</span>(<span class="at">h =</span> <span class="fu">nrow</span>(seva_tbl)) <span class="sc">|&gt;</span></span>
+<span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">accuracy</span>(seva_tbl) <span class="sc">|&gt;</span></span>
+<span id="cb52-11"><a href="#cb52-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(.model, RMSE, MAE, MAPE) <span class="sc">|&gt;</span></span>
+<span id="cb52-12"><a href="#cb52-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(RMSE)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 4
+  .model                    RMSE   MAE  MAPE
+  &lt;chr&gt;                    &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 SARIMA(1,1,0)(1,1,1)[12]  3.71  2.81  1.98
+2 SARIMA(1,1,1)(1,1,1)[12]  3.73  3.01  2.12
+3 SARIMA(0,1,2)(0,1,1)[12]  8.02  7.45  5.14
+4 SARIMA(2,1,2)(1,1,1)[12]  8.18  7.63  5.27</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The lowest AICc is not the best forecaster here.</strong> SARIMA<span class="math inline">\((0,1,2)(0,1,1)_{12}\)</span> fits the estimation data best, but on the held-out months its errors are more than twice those of SARIMA<span class="math inline">\((1,1,0)(1,1,1)_{12}\)</span> and SARIMA<span class="math inline">\((1,1,1)(1,1,1)_{12}\)</span>. This is a single split with a long forecast horizon, so it is not decisive. The chapter selects by AIC and BIC. If forecast accuracy matters most, compare the models on hold-out data, preferably from several forecast origins, and state which criterion was used.</p>
+</div>
+</div>
 <hr>
 </section>
 </section>
@@ -3050,17 +3124,17 @@ X-squared = 19.067, df = 20, p-value = 0.5174</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
-<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identify best model (lowest AIC among those with white noise residuals)</span></span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>best_sarima <span class="ot">&lt;-</span> sest_tbl <span class="sc">|&gt;</span> <span class="fu">model</span>(<span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">2</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>)))</span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>best_sarima <span class="sc">|&gt;</span></span>
-<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">refit</span>(ipi_tbl) <span class="sc">|&gt;</span></span>
-<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">forecast</span>(<span class="at">h =</span> <span class="dv">12</span>) <span class="sc">|&gt;</span></span>
-<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(ipi_tbl, <span class="at">level =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">95</span>)) <span class="sc">+</span></span>
-<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Malaysia IPI Manufacturing - 12-Month Ahead Forecast"</span>,</span>
-<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"SARIMA(2,1,2)(1,1,1)[12]"</span>,</span>
-<span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Index"</span>) <span class="sc">+</span></span>
-<span id="cb52-11"><a href="#cb52-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identify best model (lowest AIC among those with white noise residuals)</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>best_sarima <span class="ot">&lt;-</span> sest_tbl <span class="sc">|&gt;</span> <span class="fu">model</span>(<span class="fu">ARIMA</span>(value <span class="sc">~</span> <span class="fu">pdq</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">2</span>) <span class="sc">+</span> <span class="fu">PDQ</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>)))</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>best_sarima <span class="sc">|&gt;</span></span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">refit</span>(ipi_tbl) <span class="sc">|&gt;</span></span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">forecast</span>(<span class="at">h =</span> <span class="dv">12</span>) <span class="sc">|&gt;</span></span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(ipi_tbl, <span class="at">level =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">95</span>)) <span class="sc">+</span></span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Malaysia IPI Manufacturing - 12-Month Ahead Forecast"</span>,</span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"SARIMA(0,1,2)(0,1,1)[12]"</span>,</span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Index"</span>) <span class="sc">+</span></span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-sarima-forecast" class="quarto-float quarto-figure quarto-figure-center anchored">
