@@ -1177,6 +1177,8 @@ approximately $\chi^2$ with $(h - p - q)$ degrees of freedom.
 
 If $p$-value $> 0.05$ → fail to reject $H_0$ → residuals are white noise → model is well-specified.
 
+The number of lags $h$ is chosen by the guideline given with Equation (33) below ($h = \sqrt{n}$, or $2m$ for seasonal data), and `fitdf` removes the estimated ARMA parameters from the degrees of freedom.
+
 ```{r}
 #| label: ljungbox-nonseasonal
 #| echo: true
@@ -1735,6 +1737,8 @@ Both are approximately $\chi^2$ distributed with $(h - p - q)$ degrees of freedo
 
 -   General rule: use $h = \sqrt{n}$ (e.g., $n=100 \Rightarrow h=10$)
 -   Seasonal models: use $h = 2m$ where $m$ is the seasonal period (e.g., monthly $m=12 \Rightarrow h=24$)
+-   When testing the residuals of an ARIMA model, **adjust for the estimated parameters**. The degrees of freedom are $h - K$, where $K = p + q$ for a non-seasonal model and $K = p + q + P + Q$ for a seasonal model. In R, set `fitdf = K`.
+-   Example: for ARIMA(2,1,1) with $h = 20$, $K = 2 + 1 = 3$, so the test has $20 - 3 = 17$ degrees of freedom. For SARIMA(0,1,2)(0,1,1)$_{12}$ with $h = 24$, $K = 2 + 1 = 3$, so the test has $24 - 3 = 21$ degrees of freedom.
 
 ::: {.callout-tip collapse="true"}
 ### Read further: how many lags should the Ljung-Box test use? (click to expand)

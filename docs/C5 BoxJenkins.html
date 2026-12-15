@@ -1962,6 +1962,7 @@ Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h} \frac{r_k^2}{T-k} \tag{22}
 <li><span class="math inline">\(H_1\)</span>: Residuals are not white noise</li>
 </ul>
 <p>If <span class="math inline">\(p\)</span>-value <span class="math inline">\(&gt; 0.05\)</span> → fail to reject <span class="math inline">\(H_0\)</span> → residuals are white noise → model is well-specified.</p>
+<p>The number of lags <span class="math inline">\(h\)</span> is chosen by the guideline given with Equation (33) below (<span class="math inline">\(h = \sqrt{n}\)</span>, or <span class="math inline">\(2m\)</span> for seasonal data), and <code>fitdf</code> removes the estimated ARMA parameters from the degrees of freedom.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -2879,6 +2880,8 @@ Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k} \tag{33}
 <ul>
 <li>General rule: use <span class="math inline">\(h = \sqrt{n}\)</span> (e.g., <span class="math inline">\(n=100 \Rightarrow h=10\)</span>)</li>
 <li>Seasonal models: use <span class="math inline">\(h = 2m\)</span> where <span class="math inline">\(m\)</span> is the seasonal period (e.g., monthly <span class="math inline">\(m=12 \Rightarrow h=24\)</span>)</li>
+<li>When testing the residuals of an ARIMA model, <strong>adjust for the estimated parameters</strong>. The degrees of freedom are <span class="math inline">\(h - K\)</span>, where <span class="math inline">\(K = p + q\)</span> for a non-seasonal model and <span class="math inline">\(K = p + q + P + Q\)</span> for a seasonal model. In R, set <code>fitdf = K</code>.</li>
+<li>Example: for ARIMA(2,1,1) with <span class="math inline">\(h = 20\)</span>, <span class="math inline">\(K = 2 + 1 = 3\)</span>, so the test has <span class="math inline">\(20 - 3 = 17\)</span> degrees of freedom. For SARIMA(0,1,2)(0,1,1)<span class="math inline">\(_{12}\)</span> with <span class="math inline">\(h = 24\)</span>, <span class="math inline">\(K = 2 + 1 = 3\)</span>, so the test has <span class="math inline">\(24 - 3 = 21\)</span> degrees of freedom.</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
