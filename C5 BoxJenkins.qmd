@@ -989,6 +989,22 @@ grid.arrange(p1, p2, p3, p4, p5, p6, nrow=3)
 
 We demonstrate the full four-stage Box-Jenkins procedure using **S&P 500 E-mini Futures (ES=F)** daily adjusted close prices, April–December 2025. The series was originally sourced from Yahoo Finance and is loaded here from a saved CSV file (`data/es_futures.csv`) for reproducibility.
 
+::: {.callout-note}
+### How the data are split
+
+The 190 observations are split in time order (never at random) into an **estimation set**, the first 80% (152 observations), and an **evaluation set**, the last 20% (38 observations). The evaluation set is also called the hold-out or out-of-sample data. It is kept aside while the model is built.
+
+|  | Estimation set | Evaluation set |
+|:---|:---|:---|
+| **Used for** | Identification, estimation, residual checks, AIC, AICc and BIC | Forecast accuracy: RMSE, MAE and MAPE |
+| **Question answered** | How well does the model fit the data it was fitted to, after a penalty for complexity? | How well does the fitted model forecast data it has not seen? |
+| **Does the model see it?** | Yes, the parameters are estimated from it | No, it is only compared with the forecasts |
+
+-   **The criteria are not computed on the evaluation set.** The model is not tuned to that data, so there is nothing for the penalty to correct. Refitting on 38 observations would also give a different model, not a test of the original one.
+-   **The two sets can rank models differently.** A model can fit the estimation set well and still forecast poorly. Stage 4 shows how to compare them and what to do when they disagree.
+-   **After a model is chosen, refit it on the full series** for the final forecast (Stage 4).
+:::
+
 ### Stage 1 — Model Identification
 
 #### Step 1a: Time Series Plot
@@ -1309,14 +1325,14 @@ cand_tbl <- glance(cands) |>
   mutate(.model = label[.model])
 
 knitr::kable(cand_tbl, digits = c(0, 1, 1, 3, 1),
-             col.names = c("Model", "AICc", "BIC", "Ljung-Box p", "Test RMSE"))
+             col.names = c("Model", "AICc", "BIC", "Ljung-Box p", "Evaluation RMSE"))
 ```
 
-**How to read the table.** Lower AICc, BIC and test RMSE are better. A Ljung-Box $p$-value above 0.05 means the residuals look like white noise.
+**How to read the table.** Lower AICc, BIC and evaluation RMSE are better. A Ljung-Box $p$-value above 0.05 means the residuals look like white noise.
 
 -   **Most candidates fail the residual check at $h = 10$.** Only ARIMA(1,1,1) and the automatic full search, ARIMA(4,1,2), have $p > 0.05$. The random walk, ARIMA(2,1,1) and the other simple models are rejected, so their residuals still contain some autocorrelation.
 -   **AICc and BIC disagree.** AICc favours the largest automatic model, whereas BIC, which penalises extra parameters more heavily, favours the simplest one, the random walk ARIMA(0,1,0).
--   **The best in-sample fit is not the best forecaster.** The automatic full search has the lowest AICc but by far the worst test RMSE (about 214, against roughly 97–104 for every other model).
+-   **The best fit on the estimation set is not the best forecaster.** The automatic full search has the lowest AICc but by far the worst evaluation RMSE (about 214, against roughly 97–104 for every other model).
 -   **Extra terms buy very little.** The random walk, with no estimated parameters, forecasts about as well as ARIMA(2,1,1). On this series, ARIMA(2,1,1) is not clearly better than its simpler neighbours.
 -   **Beware of parameter redundancy.** The ARIMA(1,1,1) has a good AICc, but its AR and MA estimates almost cancel each other:
 
@@ -1327,7 +1343,7 @@ cands |> select(`ARIMA(1,1,1)`) |> tidy() |> select(term, estimate, std.error)
 
 An AR coefficient of about $-0.99$ and an MA coefficient of about $+0.96$ nearly cancel, so this model behaves much like a random walk (see *Parameter Redundancy* above). Its advantage should be interpreted with care.
 
-**How to choose.** The chapter uses the lowest AIC, AICc and BIC among the Stage 3 models for application. State that criterion, and also report the residual test, any redundancy and the test error. The evaluation set here is short, so differences in RMSE of a few units are not meaningful.
+**How to choose.** The chapter uses the lowest AIC, AICc and BIC among the Stage 3 models for application. State that criterion, and also report the residual test, any redundancy and the evaluation error. The evaluation set here is short, so differences in RMSE of a few units are not meaningful.
 :::
 
 ------------------------------------------------------------------------
@@ -1503,6 +1519,19 @@ ho_fc |>
 -   **The actual values stay inside the 95% band**, so the intervals are reasonable, but the band is wide.
 -   **The check does not change the model choice.** The chapter selects by the residual test and by AIC, AICc and BIC. The hold-out result is reported as a limitation: on this series, ARIMA(1,1,1) forecasts no better than the random walk benchmark.
 
+::: {.callout-tip collapse="true"}
+### Read further: when the criteria and the hold-out disagree (click to expand)
+
+The criteria on the estimation set and the errors on the evaluation set answer different questions, so they can rank models differently. This happens in this chapter: the automatic ARIMA(4,1,2) has the lowest AICc but by far the largest evaluation RMSE, and the SARIMA model with the lowest AICc forecasts worse than two simpler models. Treat a disagreement as follows.
+
+1.  **Keep both results.** The criteria measure fit after a penalty for complexity, mostly one step ahead. The hold-out measures forecasts of unseen data, often several steps ahead.
+2.  **Decide whether the gap is real.** The evaluation set is one short stretch of data. Here the five S&P 500 models are within about 4 RMSE units of each other, which is not meaningful. A large gap, such as 214 against about 100, or 8.0 against 3.7 for SARIMA, is a warning.
+3.  **Look for the cause of a large gap.** Common causes are too many parameters (overfitting), AR and MA terms that nearly cancel, a change in the series during the evaluation period, and a forecast horizon much longer than one step.
+4.  **Decide by purpose.** If forecasting is the aim, give the hold-out more weight. If the aim is a simple description of the series, give the criteria more weight. When the model with the best criteria forecasts clearly worse than a simpler model or the random walk, prefer the simpler model and say why.
+5.  **Do not keep selecting on the evaluation set.** Once models are chosen by their hold-out error, that data no longer measures out-of-sample accuracy. For a firmer comparison, use several forecast origins (rolling-origin evaluation) instead of one split.
+6.  **Report both,** then refit the chosen model on the full series.
+:::
+
 
 #### Forecast Plot
 
@@ -1555,6 +1584,8 @@ seva     <- tail(ipi_ts, n_total - 82)
 cat("Estimation set:", length(sest), "observations\n")
 cat("Evaluation set:", length(seva), "observations\n")
 ```
+
+As for the S&P 500 series, the series is split in time order. The estimation set is used to identify, fit and validate the models, and the evaluation set is used only to compare forecasts with actual values (see the box *How the data are split* in the non-seasonal section).
 
 #### Step 1: Time Series Plot and Decomposition
 
