@@ -209,6 +209,40 @@ $$
 Equation (11) resembles ARIMA(2,0,1), but it **remains ARIMA(1,1,1)** — the coefficients do not independently satisfy stationarity conditions for a second-order AR model.
 :::
 
+**Numerical example of ARIMA(1,1,1)**
+
+Suppose the fitted model has $\phi_1 = 0.6$ and $\theta_1 = 0.3$, with no constant:
+
+$$
+(1 - 0.6B)(1 - B)\,y_t = (1 + 0.3B)\,\varepsilon_t
+$$
+
+Using Equation (11):
+
+$$
+y_t = 1.6\,y_{t-1} - 0.6\,y_{t-2} + \varepsilon_t + 0.3\,\varepsilon_{t-1}
+$$
+
+The last two observations are $y_{T-1} = 100$ and $y_T = 105$, and the last residual is $\varepsilon_T = 2$. To forecast, set future errors to zero and replace future observations with their forecasts.
+
+$$
+\begin{aligned}
+\hat{y}_{T+1} &= 1.6(105) - 0.6(100) + 0.3(2) = 108.60 \\
+\hat{y}_{T+2} &= 1.6(108.60) - 0.6(105) = 110.76 \\
+\hat{y}_{T+3} &= 1.6(110.76) - 0.6(108.60) = 112.06
+\end{aligned}
+$$
+
+The same forecasts come from the **differenced series** $w_t = y_t - y_{t-1}$. Forecast the change first, then add it to the previous level:
+
+| Horizon | Forecast change $\hat{w}$ | Forecast level $\hat{y}$ |
+|:--:|:---|:---|
+| $T+1$ | $0.6(5) + 0.3(2) = 3.600$ | $105 + 3.600 = 108.60$ |
+| $T+2$ | $0.6(3.600) = 2.160$ | $108.60 + 2.160 = 110.76$ |
+| $T+3$ | $0.6(2.160) = 1.296$ | $110.76 + 1.296 = 112.06$ |
+
+The MA term affects only the first forecast. After that, each forecast change is 0.6 times the one before, so the forecasts level off.
+
 ::: callout-tip
 **Exercise:** Write the backward shift operator formulations for:
 
@@ -1861,6 +1895,27 @@ best_sarima |>
 | **ARMA(**$p$,$q$) | Tails off | Tails off |
 | **Non-stationary** | Slow decay | Large at lag 1 |
 | **Seasonal** | Peaks at seasonal lags ($s$, $2s$, ...) | Peaks at seasonal lags |
+
+### Ljung-Box Test Summary
+
+| Item | Description |
+|:---|:---|
+| **Purpose** | Tests whether the residual autocorrelations up to lag $h$ are jointly zero |
+| **When to use** | Stage 3, after estimating the model |
+| **Hypotheses** | $H_0$: residuals are white noise  \|  $H_1$: residuals are not white noise |
+| **Statistic** | $Q^* = T(T+2)\sum_{k=1}^{h} r_k^2/(T-k)$, Equation (33) |
+| **Distribution** | $\chi^2$ with $h - K$ degrees of freedom, where $K = p + q + P + Q$ |
+| **Decision** | Reject $H_0$ if $p$-value $< 0.05$, or if $Q^*$ exceeds the critical value |
+| **Choice of $h$** | 10 (non-seasonal) or $2m$ (seasonal), not above $T/5$. Another common rule is $h = \sqrt{T}$ |
+| **In R** | `Box.test(res, lag = h, type = "Ljung-Box", fitdf = K)` |
+
+**Example.** For ARIMA(2,1,1) on the S&P 500 series with $h = 20$ and $K = 3$: $Q^* = 21.02$ with 17 degrees of freedom. This is below the 5% critical value of 27.59 ($p = 0.225$), so we fail to reject $H_0$.
+
+**Points to remember**
+
+-   A large $p$-value does **not** prove that the model is correct. It only means that no significant autocorrelation was found.
+-   The result can change with $h$. The same model is rejected at $h = 10$ ($p = 0.011$), so report the value of $h$ used.
+-   Several models may pass. Use AICc or BIC to choose among them.
 
 ### Information Criteria Summary
 

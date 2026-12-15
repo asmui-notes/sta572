@@ -295,7 +295,8 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#box-jenkins-methodology-four-stages" id="toc-box-jenkins-methodology-four-stages" class="nav-link" data-scroll-target="#box-jenkins-methodology-four-stages"><span class="header-section-number">5.8.1</span> Box-Jenkins Methodology — Four Stages</a></li>
   <li><a href="#acf-and-pacf-quick-reference" id="toc-acf-and-pacf-quick-reference" class="nav-link" data-scroll-target="#acf-and-pacf-quick-reference"><span class="header-section-number">5.8.2</span> ACF and PACF — Quick Reference</a></li>
-  <li><a href="#information-criteria-summary" id="toc-information-criteria-summary" class="nav-link" data-scroll-target="#information-criteria-summary"><span class="header-section-number">5.8.3</span> Information Criteria Summary</a></li>
+  <li><a href="#ljung-box-test-summary" id="toc-ljung-box-test-summary" class="nav-link" data-scroll-target="#ljung-box-test-summary"><span class="header-section-number">5.8.3</span> Ljung-Box Test Summary</a></li>
+  <li><a href="#information-criteria-summary" id="toc-information-criteria-summary" class="nav-link" data-scroll-target="#information-criteria-summary"><span class="header-section-number">5.8.4</span> Information Criteria Summary</a></li>
   </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">5.9</span> References</a></li>
   </ul></li>
@@ -519,6 +520,51 @@ Note
 <p>Equation (11) resembles ARIMA(2,0,1), but it <strong>remains ARIMA(1,1,1)</strong> — the coefficients do not independently satisfy stationarity conditions for a second-order AR model.</p>
 </div>
 </div>
+<p><strong>Numerical example of ARIMA(1,1,1)</strong></p>
+<p>Suppose the fitted model has <span class="math inline">\(\phi_1 = 0.6\)</span> and <span class="math inline">\(\theta_1 = 0.3\)</span>, with no constant:</p>
+<p><span class="math display">\[
+(1 - 0.6B)(1 - B)\,y_t = (1 + 0.3B)\,\varepsilon_t
+\]</span></p>
+<p>Using Equation (11):</p>
+<p><span class="math display">\[
+y_t = 1.6\,y_{t-1} - 0.6\,y_{t-2} + \varepsilon_t + 0.3\,\varepsilon_{t-1}
+\]</span></p>
+<p>The last two observations are <span class="math inline">\(y_{T-1} = 100\)</span> and <span class="math inline">\(y_T = 105\)</span>, and the last residual is <span class="math inline">\(\varepsilon_T = 2\)</span>. To forecast, set future errors to zero and replace future observations with their forecasts.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{y}_{T+1} &amp;= 1.6(105) - 0.6(100) + 0.3(2) = 108.60 \\
+\hat{y}_{T+2} &amp;= 1.6(108.60) - 0.6(105) = 110.76 \\
+\hat{y}_{T+3} &amp;= 1.6(110.76) - 0.6(108.60) = 112.06
+\end{aligned}
+\]</span></p>
+<p>The same forecasts come from the <strong>differenced series</strong> <span class="math inline">\(w_t = y_t - y_{t-1}\)</span>. Forecast the change first, then add it to the previous level:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Horizon</th>
+<th style="text-align: left;">Forecast change <span class="math inline">\(\hat{w}\)</span></th>
+<th style="text-align: left;">Forecast level <span class="math inline">\(\hat{y}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(T+1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.6(5) + 0.3(2) = 3.600\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(105 + 3.600 = 108.60\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(T+2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.6(3.600) = 2.160\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(108.60 + 2.160 = 110.76\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(T+3\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.6(2.160) = 1.296\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(110.76 + 1.296 = 112.06\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The MA term affects only the first forecast. After that, each forecast change is 0.6 times the one before, so the forecasts level off.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -3237,8 +3283,64 @@ Figure&nbsp;19: SARIMA forecast for IPI Manufacturing. The best model (selected 
 </tbody>
 </table>
 </section>
-<section id="information-criteria-summary" class="level3" data-number="5.8.3">
-<h3 data-number="5.8.3" class="anchored" data-anchor-id="information-criteria-summary"><span class="header-section-number">5.8.3</span> Information Criteria Summary</h3>
+<section id="ljung-box-test-summary" class="level3" data-number="5.8.3">
+<h3 data-number="5.8.3" class="anchored" data-anchor-id="ljung-box-test-summary"><span class="header-section-number">5.8.3</span> Ljung-Box Test Summary</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Item</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Purpose</strong></td>
+<td style="text-align: left;">Tests whether the residual autocorrelations up to lag <span class="math inline">\(h\)</span> are jointly zero</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>When to use</strong></td>
+<td style="text-align: left;">Stage 3, after estimating the model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Hypotheses</strong></td>
+<td style="text-align: left;"><span class="math inline">\(H_0\)</span>: residuals are white noise | <span class="math inline">\(H_1\)</span>: residuals are not white noise</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Statistic</strong></td>
+<td style="text-align: left;"><span class="math inline">\(Q^* = T(T+2)\sum_{k=1}^{h} r_k^2/(T-k)\)</span>, Equation (33)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Distribution</strong></td>
+<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span> with <span class="math inline">\(h - K\)</span> degrees of freedom, where <span class="math inline">\(K = p + q + P + Q\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Decision</strong></td>
+<td style="text-align: left;">Reject <span class="math inline">\(H_0\)</span> if <span class="math inline">\(p\)</span>-value <span class="math inline">\(&lt; 0.05\)</span>, or if <span class="math inline">\(Q^*\)</span> exceeds the critical value</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Choice of <span class="math inline">\(h\)</span></strong></td>
+<td style="text-align: left;">10 (non-seasonal) or <span class="math inline">\(2m\)</span> (seasonal), not above <span class="math inline">\(T/5\)</span>. Another common rule is <span class="math inline">\(h = \sqrt{T}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>In R</strong></td>
+<td style="text-align: left;"><code>Box.test(res, lag = h, type = "Ljung-Box", fitdf = K)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example.</strong> For ARIMA(2,1,1) on the S&amp;P 500 series with <span class="math inline">\(h = 20\)</span> and <span class="math inline">\(K = 3\)</span>: <span class="math inline">\(Q^* = 21.02\)</span> with 17 degrees of freedom. This is below the 5% critical value of 27.59 (<span class="math inline">\(p = 0.225\)</span>), so we fail to reject <span class="math inline">\(H_0\)</span>.</p>
+<p><strong>Points to remember</strong></p>
+<ul>
+<li>A large <span class="math inline">\(p\)</span>-value does <strong>not</strong> prove that the model is correct. It only means that no significant autocorrelation was found.</li>
+<li>The result can change with <span class="math inline">\(h\)</span>. The same model is rejected at <span class="math inline">\(h = 10\)</span> (<span class="math inline">\(p = 0.011\)</span>), so report the value of <span class="math inline">\(h\)</span> used.</li>
+<li>Several models may pass. Use AICc or BIC to choose among them.</li>
+</ul>
+</section>
+<section id="information-criteria-summary" class="level3" data-number="5.8.4">
+<h3 data-number="5.8.4" class="anchored" data-anchor-id="information-criteria-summary"><span class="header-section-number">5.8.4</span> Information Criteria Summary</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
