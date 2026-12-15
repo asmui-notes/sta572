@@ -1967,16 +1967,17 @@ Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h} \frac{r_k^2}{T-k} \tag{22}
 <details class="code-fold">
 <summary>Show R Code</summary>
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>resid211 <span class="ot">&lt;-</span> <span class="fu">residuals</span>(m211)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Box.test</span>(resid211<span class="sc">$</span>.resid, <span class="at">lag =</span> <span class="dv">20</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">3</span>)   <span class="co"># fitdf = p + q = 2 + 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Box.test</span>(resid211<span class="sc">$</span>.resid, <span class="at">lag =</span> <span class="dv">10</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">3</span>)   <span class="co"># h = 10, fitdf = p + q = 2 + 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Box-Ljung test
 
 data:  resid211$.resid
-X-squared = 21.023, df = 17, p-value = 0.2253</code></pre>
+X-squared = 18.335, df = 7, p-value = 0.01055</code></pre>
 </div>
 </div>
+<p>With <span class="math inline">\(h = 10\)</span> and <span class="math inline">\(K = 2 + 1 = 3\)</span>, the test has <span class="math inline">\(10 - 3 = 7\)</span> degrees of freedom. The statistic <span class="math inline">\(Q^* = 18.34\)</span> exceeds the 5% critical value of 14.07 (<span class="math inline">\(p = 0.011\)</span>), so we <strong>reject <span class="math inline">\(H_0\)</span></strong>: ARIMA(2,1,1) leaves some autocorrelation in the residuals. The residual ACF below agrees, with a significant spike at lag 3, the same lag that was significant in Stage 1. This model therefore fails validation at <span class="math inline">\(h = 10\)</span>, and we compare it with its neighbours in the next step.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R Code</summary>
@@ -1993,7 +1994,7 @@ X-squared = 21.023, df = 17, p-value = 0.2253</code></pre>
 <img src="C5-BoxJenkins_files/figure-html/fig-resid-acf-nonseasonal-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-resid-acf-nonseasonal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11: ACF and PACF of residuals from ARIMA(2,1,1) fitted to the S&amp;P 500 estimation set. No significant spikes confirm the residuals are white noise.
+Figure&nbsp;11: ACF and PACF of residuals from ARIMA(2,1,1) fitted to the S&amp;P 500 estimation set. A spike remains at lag 3, which agrees with the Ljung-Box rejection.
 </figcaption>
 </figure>
 </div>
@@ -2038,7 +2039,7 @@ Figure&nbsp;11: ACF and PACF of residuals from ARIMA(2,1,1) fitted to the S&amp;
 4 ARIMA(2,1,1) 1731. 1732. 1744.</code></pre>
 </div>
 </div>
-<p><strong>For model application, use the model with the lowest AIC, AICc and BIC</strong> among those that pass the residual test. All four models pass the Ljung-Box test. <strong>ARIMA(1,1,1)</strong> has the lowest AIC, AICc and BIC, so it is used for the forecast in Stage 4.</p>
+<p><strong>For model application, use the model with the lowest AIC, AICc and BIC</strong> among those that pass the residual test. At <span class="math inline">\(h = 10\)</span> only <strong>ARIMA(1,1,1)</strong> passes the Ljung-Box test (<span class="math inline">\(p = 0.105\)</span>); ARIMA(1,1,0), ARIMA(2,1,1) and ARIMA(2,1,2) are rejected (<span class="math inline">\(p = 0.020\)</span>, <span class="math inline">\(0.011\)</span> and <span class="math inline">\(0.005\)</span>). ARIMA(1,1,1) also has the lowest AIC, AICc and BIC, so it is used for the forecast in Stage 4.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -2051,7 +2052,7 @@ Note
 <div class="callout-body-container callout-body">
 <p><strong>Two points about this choice.</strong></p>
 <ul>
-<li><strong>ARIMA(2,1,1) remains the working model</strong> for the worked steps in Stage 3 and the forecast exercise in Stage 4, so that the whole procedure can be followed with one model.</li>
+<li><strong>ARIMA(2,1,1) is kept as the worked example</strong> for the Stage 3 test and the forecast exercise in Stage 4, so that the whole procedure can be followed with one model, even though it does not pass the Ljung-Box test at <span class="math inline">\(h = 10\)</span>.</li>
 <li><strong>Check for redundancy.</strong> In ARIMA(1,1,1) the AR estimate (<span class="math inline">\(-0.99\)</span>) and the MA estimate (<span class="math inline">\(0.96\)</span>) almost cancel, so the model behaves much like a random walk. Its forecasts are nearly flat. Report this when using the model.</li>
 </ul>
 </div>
@@ -2110,7 +2111,7 @@ Read further: building a candidate model table (click to expand)
 <span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>  one <span class="ot">&lt;-</span> cands <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="fu">all_of</span>(m))</span>
 <span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>  k   <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">grepl</span>(<span class="st">"^(ar|ma|sar|sma)"</span>, <span class="fu">tidy</span>(one)<span class="sc">$</span>term))</span>
 <span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">.model =</span> m,</span>
-<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>             <span class="at">LB_p =</span> <span class="fu">Box.test</span>(<span class="fu">augment</span>(one)<span class="sc">$</span>.innov, <span class="at">lag =</span> <span class="dv">20</span>,</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>             <span class="at">LB_p =</span> <span class="fu">Box.test</span>(<span class="fu">augment</span>(one)<span class="sc">$</span>.innov, <span class="at">lag =</span> <span class="dv">10</span>,</span>
 <span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>                             <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> k)<span class="sc">$</span>p.value)</span>
 <span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>}))</span>
 <span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a></span>
@@ -2157,63 +2158,63 @@ Table&nbsp;1: Candidate non-seasonal models for the S&amp;P 500 series, fitted o
 <td style="text-align: left;">ARIMA(0,1,0)</td>
 <td style="text-align: right;">1727.3</td>
 <td style="text-align: right;">1730.3</td>
-<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.017</td>
 <td style="text-align: right;">100.3</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ARIMA(2,1,1)</td>
 <td style="text-align: right;">1731.7</td>
 <td style="text-align: right;">1743.5</td>
-<td style="text-align: right;">0.225</td>
+<td style="text-align: right;">0.011</td>
 <td style="text-align: right;">98.8</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ARIMA(1,1,0)</td>
 <td style="text-align: right;">1728.2</td>
 <td style="text-align: right;">1734.1</td>
-<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.020</td>
 <td style="text-align: right;">99.4</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ARIMA(0,1,1)</td>
 <td style="text-align: right;">1728.4</td>
 <td style="text-align: right;">1734.3</td>
-<td style="text-align: right;">0.259</td>
+<td style="text-align: right;">0.018</td>
 <td style="text-align: right;">99.5</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ARIMA(1,1,1)</td>
 <td style="text-align: right;">1724.2</td>
 <td style="text-align: right;">1733.1</td>
-<td style="text-align: right;">0.455</td>
+<td style="text-align: right;">0.105</td>
 <td style="text-align: right;">100.5</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ARIMA(2,1,0)</td>
 <td style="text-align: right;">1728.1</td>
 <td style="text-align: right;">1736.9</td>
-<td style="text-align: right;">0.387</td>
+<td style="text-align: right;">0.034</td>
 <td style="text-align: right;">100.7</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ARIMA(2,1,2)</td>
 <td style="text-align: right;">1727.6</td>
 <td style="text-align: right;">1742.3</td>
-<td style="text-align: right;">0.117</td>
+<td style="text-align: right;">0.005</td>
 <td style="text-align: right;">97.1</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Automatic (stepwise): ARIMA(2,1,3)</td>
 <td style="text-align: right;">1726.5</td>
 <td style="text-align: right;">1744.0</td>
-<td style="text-align: right;">0.255</td>
+<td style="text-align: right;">0.012</td>
 <td style="text-align: right;">103.9</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Automatic (full search): ARIMA(4,1,2)</td>
 <td style="text-align: right;">1721.6</td>
 <td style="text-align: right;">1742.0</td>
-<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.128</td>
 <td style="text-align: right;">214.4</td>
 </tr>
 </tbody>
@@ -2225,7 +2226,7 @@ Table&nbsp;1: Candidate non-seasonal models for the S&amp;P 500 series, fitted o
 </div>
 <p><strong>How to read the table.</strong> Lower AICc, BIC and test RMSE are better. A Ljung-Box <span class="math inline">\(p\)</span>-value above 0.05 means the residuals look like white noise.</p>
 <ul>
-<li><strong>The residual check cannot separate the models.</strong> Every candidate passes the Ljung-Box test (<span class="math inline">\(p &gt; 0.05\)</span>).</li>
+<li><strong>Most candidates fail the residual check at <span class="math inline">\(h = 10\)</span>.</strong> Only ARIMA(1,1,1) and the automatic full search, ARIMA(4,1,2), have <span class="math inline">\(p &gt; 0.05\)</span>. The random walk, the working model ARIMA(2,1,1) and the other simple models are rejected, so their residuals still contain some autocorrelation.</li>
 <li><strong>AICc and BIC disagree.</strong> AICc favours the largest automatic model, whereas BIC, which penalises extra parameters more heavily, favours the simplest one, the random walk ARIMA(0,1,0).</li>
 <li><strong>The best in-sample fit is not the best forecaster.</strong> The automatic full search has the lowest AICc but by far the worst test RMSE (about 214, against roughly 97–104 for every other model).</li>
 <li><strong>Extra terms buy very little.</strong> The random walk, with no estimated parameters, forecasts about as well as the working model ARIMA(2,1,1). On this series, ARIMA(2,1,1) is a reasonable starting point but not clearly better than its simpler neighbours.</li>
@@ -2881,7 +2882,7 @@ Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k} \tag{33}
 <li>General rule: use <span class="math inline">\(h = \sqrt{n}\)</span> (e.g., <span class="math inline">\(n=100 \Rightarrow h=10\)</span>)</li>
 <li>Seasonal models: use <span class="math inline">\(h = 2m\)</span> where <span class="math inline">\(m\)</span> is the seasonal period (e.g., monthly <span class="math inline">\(m=12 \Rightarrow h=24\)</span>)</li>
 <li>When testing the residuals of an ARIMA model, <strong>adjust for the estimated parameters</strong>. The degrees of freedom are <span class="math inline">\(h - K\)</span>, where <span class="math inline">\(K = p + q\)</span> for a non-seasonal model and <span class="math inline">\(K = p + q + P + Q\)</span> for a seasonal model. In R, set <code>fitdf = K</code>.</li>
-<li>Example: for ARIMA(2,1,1) with <span class="math inline">\(h = 20\)</span>, <span class="math inline">\(K = 2 + 1 = 3\)</span>, so the test has <span class="math inline">\(20 - 3 = 17\)</span> degrees of freedom. For SARIMA(0,1,2)(0,1,1)<span class="math inline">\(_{12}\)</span> with <span class="math inline">\(h = 24\)</span>, <span class="math inline">\(K = 2 + 1 = 3\)</span>, so the test has <span class="math inline">\(24 - 3 = 21\)</span> degrees of freedom.</li>
+<li>Example: for ARIMA(2,1,1) with <span class="math inline">\(h = 10\)</span>, <span class="math inline">\(K = 2 + 1 = 3\)</span>, so the test has <span class="math inline">\(10 - 3 = 7\)</span> degrees of freedom. For SARIMA(0,1,2)(0,1,1)<span class="math inline">\(_{12}\)</span> with <span class="math inline">\(h = 24\)</span>, <span class="math inline">\(K = 2 + 1 = 3\)</span>, so the test has <span class="math inline">\(24 - 3 = 21\)</span> degrees of freedom.</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
@@ -3331,7 +3332,7 @@ Figure&nbsp;19: SARIMA forecast for IPI Manufacturing. The best model (selected 
 </tr>
 </tbody>
 </table>
-<p><strong>Example.</strong> For ARIMA(2,1,1) on the S&amp;P 500 series with <span class="math inline">\(h = 20\)</span> and <span class="math inline">\(K = 3\)</span>: <span class="math inline">\(Q^* = 21.02\)</span> with 17 degrees of freedom. This is below the 5% critical value of 27.59 (<span class="math inline">\(p = 0.225\)</span>), so we fail to reject <span class="math inline">\(H_0\)</span>.</p>
+<p><strong>Example.</strong> For ARIMA(2,1,1) on the S&amp;P 500 series with <span class="math inline">\(h = 10\)</span> and <span class="math inline">\(K = 3\)</span>: <span class="math inline">\(Q^* = 18.34\)</span> with 7 degrees of freedom. This is above the 5% critical value of 14.07 (<span class="math inline">\(p = 0.011\)</span>), so we reject <span class="math inline">\(H_0\)</span> and the model fails this check.</p>
 <p><strong>Points to remember</strong></p>
 <ul>
 <li>A large <span class="math inline">\(p\)</span>-value does <strong>not</strong> prove that the model is correct. It only means that no significant autocorrelation was found.</li>
