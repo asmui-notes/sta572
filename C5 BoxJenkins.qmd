@@ -1829,54 +1829,6 @@ Both are approximately $\chi^2$ distributed with $(h - K)$ degrees of freedom, w
 -   When testing the residuals of an ARIMA model, **adjust for the estimated parameters**. The degrees of freedom are $h - K$, where $K = p + q$ for a non-seasonal model and $K = p + q + P + Q$ for a seasonal model. In R, set `fitdf = K`.
 -   Example: for ARIMA(2,1,1) with $h = 12$, $K = 2 + 1 = 3$, so the test has $12 - 3 = 9$ degrees of freedom. For SARIMA(0,1,2)(0,1,1)$_{12}$ with $h = 24$, $K = 2 + 1 = 3$, so the test has $24 - 3 = 21$ degrees of freedom.
 
-::: {.callout-tip collapse="true"}
-### Read further: how many lags should the Ljung-Box test use? (click to expand)
-
-The Ljung-Box verdict can change with $h$, so choose $h$ **before** looking at the $p$-value. A widely used guideline (Hyndman and Athanasopoulos) is:
-
-| Data | Lags $h$ |
-|:---|:---:|
-| Non-seasonal | 10, or $\sqrt{n}$ (12 for the S&P 500 example, $n = 152$) |
-| Seasonal, period $m$ | $2m$ (24 for monthly data) |
-
-Hyndman and Athanasopoulos also cap $h$ at $T/5$, where $T$ is the number of observations used to fit the model, because the test performs poorly when $h$ is large relative to $T$. The cap does not matter for the S&P 500 example ($T/5 \approx 30$). For the IPI series $T = 82$, so $T/5 \approx 16$ is below $2m = 24$. This chapter keeps $h = 2m = 24$ for the seasonal models, as in the course guideline, and the table below shows how the verdict changes at $h = 12$, 16 and 24.
-
--   **Degrees of freedom.** Set `fitdf` to the number of estimated ARMA terms ($p + q + P + Q$). The test has $h - \text{fitdf}$ degrees of freedom, so $h$ must be larger than that.
--   **Too few lags** can miss autocorrelation at longer lags, especially at seasonal lags. **Too many lags** dilute the test and lower its power.
--   **Check robustness.** Run the test at two or three values of $h$. If the decision does not change, it can be trusted. If it flips, the residuals may still contain some autocorrelation, so look at the residual ACF and consider a neighbouring model.
-
-The table shows how much this matters for the seasonal models in this chapter, where $T = 82$ (limit 16).
-
-```{r}
-#| label: tbl-lb-lag-sensitivity
-#| tbl-cap: "Ljung-Box p-value at different numbers of lags"
-#| echo: true
-
-lb_at <- function(res, fitdf, lags)
-  sapply(lags, function(h) Box.test(res, lag = h, type = "Ljung-Box", fitdf = fitdf)$p.value)
-
-lb_sens <- rbind(
-  data.frame(Model = "SARIMA(0,1,2)(0,1,1)[12]", h = c(12, 16, 24),
-             p = lb_at(residuals(smodel4)$.resid, 3, c(12, 16, 24))),
-  data.frame(Model = "SARIMA(1,1,1)(1,1,1)[12]", h = c(12, 16, 24),
-             p = lb_at(residuals(smodel1)$.resid, 4, c(12, 16, 24))),
-  data.frame(Model = "SARIMA(2,1,2)(1,1,1)[12]", h = c(12, 16, 24),
-             p = lb_at(residuals(smodel2)$.resid, 6, c(12, 16, 24))),
-  data.frame(Model = "SARIMA(1,1,0)(1,1,1)[12]", h = c(12, 16, 24),
-             p = lb_at(residuals(smodel3)$.resid, 3, c(12, 16, 24)))
-)
-lb_sens$Conclusion <- ifelse(lb_sens$p > 0.05, "White noise", "Not white noise")
-
-knitr::kable(lb_sens, digits = 3, row.names = FALSE,
-             col.names = c("Model", "Lags h", "p-value", "Conclusion"))
-```
-
--   **SARIMA(1,1,0)(1,1,1)** passes at $h = 24$ (the $2m$ setting used in this chapter) but is rejected at $h = 12$ and $h = 16$, and $h = 16$ is the $T/5$ limit here. Its "white noise" verdict is therefore fragile.
--   **The other three seasonal models** give the same verdict at every lag setting.
-
-A decision that holds at several values of $h$ is much more convincing than one that holds at a single value, so report the lags used and, where the verdict is borderline, say so.
-:::
-
 ```{r}
 #| label: ljungbox-sarima
 #| echo: true
@@ -2009,7 +1961,7 @@ best_sarima |>
 | **Statistic** | $Q^* = T(T+2)\sum_{k=1}^{h} r_k^2/(T-k)$, Equation (33) |
 | **Distribution** | $\chi^2$ with $h - K$ degrees of freedom, where $K = p + q + P + Q$ |
 | **Decision** | Reject $H_0$ if $p$-value $< 0.05$, or if $Q^*$ exceeds the critical value |
-| **Choice of $h$** | $h = \sqrt{T}$ for non-seasonal data (12 for the S&P 500 estimation set, $T = 152$) or $2m$ for seasonal data. Another common choice for non-seasonal data is 10. Some texts also cap $h$ at $T/5$, which would be 16 for the IPI series, so report the $h$ used |
+| **Choice of $h$** | $h = \sqrt{T}$ for non-seasonal data or $2m$ for seasonal data; report the $h$ used |
 | **In R** | `Box.test(res, lag = h, type = "Ljung-Box", fitdf = K)` |
 
 **Example.** For ARIMA(2,1,1) on the S&P 500 series with $h = 12$ and $K = 3$: $Q^* = 18.53$ with 9 degrees of freedom. This is above the 5% critical value of 16.92 ($p = 0.030$), so we reject $H_0$ and the model fails this check.
