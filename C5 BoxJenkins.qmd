@@ -1071,7 +1071,7 @@ grid.arrange(p_acf_d, p_pacf_d, ncol = 2)
 
 **Reading the plots.** The significant spikes are small and do not start at lag 1. Taken literally, the cut-off rule would point to a lag of 3 or more (for example MA(3) or AR(3), or even AR(7)). It is also plausible that these are chance spikes and the differenced series is close to white noise. The plots therefore do not identify one model clearly.
 
-**Working model:** ARIMA(2,1,1), a low-order mixed model used to demonstrate the remaining stages.
+**Initial candidate:** ARIMA(2,1,1), a low-order mixed model used to demonstrate estimation and validation. It is compared with neighbouring models in Stage 3.
 
 Competing models to compare: ARIMA(1,1,0), ARIMA(1,1,1) and ARIMA(2,1,2).
 
@@ -1242,10 +1242,7 @@ bind_rows(
 **For model application, use the model with the lowest AIC, AICc and BIC** among those that pass the residual test. At $h = 10$ only **ARIMA(1,1,1)** passes the Ljung-Box test ($p = 0.105$); ARIMA(1,1,0), ARIMA(2,1,1) and ARIMA(2,1,2) are rejected ($p = 0.020$, $0.011$ and $0.005$). ARIMA(1,1,1) also has the lowest AIC, AICc and BIC, so it is used for the forecast in Stage 4.
 
 ::: callout-note
-**Two points about this choice.**
-
--   **ARIMA(2,1,1) is kept as the worked example** for the Stage 3 test and the forecast exercise in Stage 4, so that the whole procedure can be followed with one model, even though it does not pass the Ljung-Box test at $h = 10$.
--   **Check for redundancy.** In ARIMA(1,1,1) the AR estimate ($-0.99$) and the MA estimate ($0.96$) almost cancel, so the model behaves much like a random walk. Its forecasts are nearly flat. Report this when using the model.
+**Check for redundancy.** In ARIMA(1,1,1) the AR estimate ($-0.99$) and the MA estimate ($0.96$) almost cancel, so the model behaves much like a random walk. Its forecasts are nearly flat. Report this when using the model.
 :::
 
 #### Parameter Redundancy
@@ -1261,7 +1258,7 @@ which superficially resembles ARMA(1,1) but is not a genuinely different model. 
 ::: {.callout-tip collapse="true"}
 ### Read further: building a candidate model table (click to expand)
 
-Instead of fitting one model, fit a small set of **candidates** and compare them side by side. The candidates below are the working model ARIMA(2,1,1), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:
+Instead of fitting one model, fit a small set of **candidates** and compare them side by side. The candidates below are the initial candidate ARIMA(2,1,1), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:
 
 -   **$d$ is fixed at 1** (decided in Stage 1). AIC, AICc and BIC can only be compared between models with the *same* differencing.
 -   **Every model is fitted without a constant** (`0 +` in the formula), so that none of them silently includes a drift term.
@@ -1274,7 +1271,7 @@ eva_y <- as.numeric(eva_snp)
 
 cands <- est_tbl |> model(
   `ARIMA(0,1,0)`            = ARIMA(value ~ 0 + pdq(0,1,0)),   # random walk benchmark
-  `ARIMA(2,1,1)`            = ARIMA(value ~ 0 + pdq(2,1,1)),   # working model
+  `ARIMA(2,1,1)`            = ARIMA(value ~ 0 + pdq(2,1,1)),   # initial candidate
   `ARIMA(1,1,0)`            = ARIMA(value ~ 0 + pdq(1,1,0)),
   `ARIMA(0,1,1)`            = ARIMA(value ~ 0 + pdq(0,1,1)),
   `ARIMA(1,1,1)`            = ARIMA(value ~ 0 + pdq(1,1,1)),
@@ -1317,10 +1314,10 @@ knitr::kable(cand_tbl, digits = c(0, 1, 1, 3, 1),
 
 **How to read the table.** Lower AICc, BIC and test RMSE are better. A Ljung-Box $p$-value above 0.05 means the residuals look like white noise.
 
--   **Most candidates fail the residual check at $h = 10$.** Only ARIMA(1,1,1) and the automatic full search, ARIMA(4,1,2), have $p > 0.05$. The random walk, the working model ARIMA(2,1,1) and the other simple models are rejected, so their residuals still contain some autocorrelation.
+-   **Most candidates fail the residual check at $h = 10$.** Only ARIMA(1,1,1) and the automatic full search, ARIMA(4,1,2), have $p > 0.05$. The random walk, ARIMA(2,1,1) and the other simple models are rejected, so their residuals still contain some autocorrelation.
 -   **AICc and BIC disagree.** AICc favours the largest automatic model, whereas BIC, which penalises extra parameters more heavily, favours the simplest one, the random walk ARIMA(0,1,0).
 -   **The best in-sample fit is not the best forecaster.** The automatic full search has the lowest AICc but by far the worst test RMSE (about 214, against roughly 97–104 for every other model).
--   **Extra terms buy very little.** The random walk, with no estimated parameters, forecasts about as well as the working model ARIMA(2,1,1). On this series, ARIMA(2,1,1) is a reasonable starting point but not clearly better than its simpler neighbours.
+-   **Extra terms buy very little.** The random walk, with no estimated parameters, forecasts about as well as ARIMA(2,1,1). On this series, ARIMA(2,1,1) is not clearly better than its simpler neighbours.
 -   **Beware of parameter redundancy.** The ARIMA(1,1,1) has a good AICc, but its AR and MA estimates almost cancel each other:
 
 ```{r}
@@ -1370,102 +1367,142 @@ The process continues for all future periods $h = 3, 4, \ldots$
 ::: {.callout-note icon="false"}
 ### Exercise
 
-The price of S&P 500 futures (daily data, 190 observations, April 1 – December 31, 2025) was fitted with an ARIMA(2,1,1) model, producing the following output.
+The price of S&P 500 futures (daily data, 190 observations, April 1 – December 30, 2025) was fitted with an ARIMA(1,1,1) model, producing the following output.
 
 **Model coefficients:**
 
-|            |  ar1   |  ar2   |   ma1   |
-|:-----------|:------:|:------:|:-------:|
-| Estimate   | 0.6848 | 0.0219 | −0.7805 |
-| Std. Error | 0.2093 | 0.0947 | 0.1924  |
+|            |  ar1    |  ma1   |
+|:-----------|:-------:|:------:|
+| Estimate   | −0.9949 | 0.9659 |
+| Std. Error | 0.0093  | 0.0263 |
 
 **Last three observations (fitted values and residuals):**
 
 | Time | Price ($y_t$) | Fitted ($\hat{y}_t$) | Residual ($\varepsilon_t$) |
 |:---|---:|---:|---:|
-| Dec 29, 2025 (obs 188) | 6,979.25 | 6,973.62 | 5.63 |
-| Dec 30, 2025 (obs 189) | 6,955.00 | 6,973.10 | −18.10 |
-| Dec 31, 2025 (obs 190) | 6,944.25 | 6,952.45 | −8.20 |
+| Dec 26, 2025 (obs 188) | 6,979.25 | 6,977.60 | 1.65 |
+| Dec 29, 2025 (obs 189) | 6,955.00 | 6,984.08 | −29.08 |
+| Dec 30, 2025 (obs 190) | 6,944.25 | 6,951.04 | −6.79 |
 
-**Prove that the S&P 500 forecast for January 1, 2026 (obs 191) and January 2, 2026 (obs 192) are 6,942.76 and 6,941.50 respectively.**
+**Prove that the S&P 500 forecast for December 31, 2025 (obs 191) and January 2, 2026 (obs 192) are 6,948.39 and 6,944.27 respectively.**
 :::
 
 ::: {.callout-tip icon="false" collapse="true"}
 ### Answer
 
-**Step 1 — Expand the ARIMA(2,1,1) equation**
+**Step 1 — Expand the ARIMA(1,1,1) equation**
 
-The ARIMA(2,1,1) model in differenced form is:
+The ARIMA(1,1,1) model in differenced form is:
 
 $$
-(1 - \hat\phi_1 B - \hat\phi_2 B^2)(1-B)\,y_t = (1 + \hat\theta_1 B)\,\varepsilon_t
+(1 - \hat\phi_1 B)(1-B)\,y_t = (1 + \hat\theta_1 B)\,\varepsilon_t
 $$
 
 Expanding the left-hand side:
 
 $$
-(y_t - y_{t-1}) - \hat\phi_1(y_{t-1} - y_{t-2}) - \hat\phi_2(y_{t-2} - y_{t-3})
-= \varepsilon_t + \hat\theta_1\,\varepsilon_{t-1}
+(y_t - y_{t-1}) - \hat\phi_1(y_{t-1} - y_{t-2}) = \varepsilon_t + \hat\theta_1\,\varepsilon_{t-1}
 $$
 
 Solving for $y_t$:
 
 $$
-y_t = (1+\hat\phi_1)\,y_{t-1} + (-\hat\phi_1+\hat\phi_2)\,y_{t-2} - \hat\phi_2\,y_{t-3}
-      + \varepsilon_t + \hat\theta_1\,\varepsilon_{t-1} \tag{30}
+y_t = (1+\hat\phi_1)\,y_{t-1} - \hat\phi_1\,y_{t-2} + \varepsilon_t + \hat\theta_1\,\varepsilon_{t-1} \tag{30}
 $$
 
-With $\hat\phi_1 = 0.6848$, $\hat\phi_2 = 0.0219$, $\hat\theta_1 = -0.7805$:
+With $\hat\phi_1 = -0.9949$ and $\hat\theta_1 = 0.9659$:
 
 $$
-y_t = 1.6848\,y_{t-1} - 0.6629\,y_{t-2} - 0.0219\,y_{t-3}
-      + \varepsilon_t - 0.7805\,\varepsilon_{t-1}
+y_t = 0.0051\,y_{t-1} + 0.9949\,y_{t-2} + \varepsilon_t + 0.9659\,\varepsilon_{t-1}
 $$
 
-**Step 2 — One-step-ahead forecast:** $\hat{y}_{191|190}$ (January 1, 2026)
+**Step 2 — One-step-ahead forecast:** $\hat{y}_{191|190}$ (December 31, 2025)
 
-Substitute $t = T+1 = 191$. Set $\varepsilon_{T+1} = 0$ (future error unknown); replace past errors with residuals ($\varepsilon_T = -8.20$):
+Substitute $t = T+1 = 191$. Set $\varepsilon_{T+1} = 0$ (future error unknown); replace the past error with its residual ($\varepsilon_T = -6.79$):
 
 $$
-\hat{y}_{191} = 1.6848\,y_{190} - 0.6629\,y_{189} - 0.0219\,y_{188}
-                + \hat\theta_1\,\varepsilon_{190}
+\hat{y}_{191} = 0.0051\,y_{190} + 0.9949\,y_{189} + \hat\theta_1\,\varepsilon_{190}
 $$
 
 $$
-\begin{aligned}
-&= 1.6848 \times 6944.25 \;-\; 0.6629 \times 6955.00 \;-\; 0.0219 \times 6979.25 \\
-&\quad \;+\; (-0.7805)\times(-8.20)
-\end{aligned}
+= 0.0051 \times 6944.25 \;+\; 0.9949 \times 6955.00 \;+\; 0.9659\times(-6.79)
 $$
 
 $$
-= 11{,}699.67 \;-\; 4{,}610.47 \;-\; 152.85 \;+\; 6.40
+= 35.42 \;+\; 6{,}919.53 \;-\; 6.56
 $$
 
 $$
-\boxed{\hat{y}_{191} = 6{,}942.76}
+\boxed{\hat{y}_{191} = 6{,}948.39}
 $$
 
 **Step 3 — Two-step-ahead forecast:** $\hat{y}_{192|190}$ (January 2, 2026)
 
-Substitute $t = T+2 = 192$. Set $\varepsilon_{T+2} = \varepsilon_{T+1} = 0$; replace $y_{T+1}$ with $\hat{y}_{191} = 6{,}942.76$:
+Substitute $t = T+2 = 192$. Set $\varepsilon_{T+2} = \varepsilon_{T+1} = 0$; replace $y_{T+1}$ with $\hat{y}_{191} = 6{,}948.39$:
 
 $$
-\hat{y}_{192} = 1.6848\,\hat{y}_{191} - 0.6629\,y_{190} - 0.0219\,y_{189}
-$$
-
-$$
-= 1.6848 \times 6942.76 \;-\; 0.6629 \times 6944.25 \;-\; 0.0219 \times 6955.00
+\hat{y}_{192} = 0.0051\,\hat{y}_{191} + 0.9949\,y_{190}
 $$
 
 $$
-= 11{,}697.16 \;-\; 4{,}603.34 \;-\; 152.31
+= 0.0051 \times 6948.39 \;+\; 0.9949 \times 6944.25
 $$
 
 $$
-\boxed{\hat{y}_{192} = 6{,}941.50}
+= 35.44 \;+\; 6{,}908.83
+$$
+
+$$
+\boxed{\hat{y}_{192} = 6{,}944.27}
 $$
 :::
+
+#### Hold-Out Check
+
+Before forecasting the future, check how the model forecasts data it has not seen. Fit the model on the **estimation set** (the first 80%), forecast the length of the **evaluation set** (the last 20%), and compare the forecasts with the actual values. The random walk ARIMA(0,1,0) is added as a simple benchmark: a model is only useful if it forecasts better than this.
+
+```{r}
+#| label: snp-holdout
+#| echo: true
+
+snp_all <- as_tsibble(ts(as.numeric(snp)))      # full series, index 1, 2, ..., 190
+
+ho_fits <- est_tbl |> model(
+  `ARIMA(1,1,1)`        = ARIMA(value ~ 0 + pdq(1,1,1)),
+  `ARIMA(1,1,0)`        = ARIMA(value ~ 0 + pdq(1,1,0)),
+  `ARIMA(2,1,1)`        = ARIMA(value ~ 0 + pdq(2,1,1)),
+  `ARIMA(2,1,2)`        = ARIMA(value ~ 0 + pdq(2,1,2)),
+  `Random walk (0,1,0)` = ARIMA(value ~ 0 + pdq(0,1,0))
+)
+
+ho_fc <- ho_fits |> forecast(h = nrow(eva_tbl))
+
+ho_fc |>
+  accuracy(snp_all) |>
+  select(.model, RMSE, MAE, MAPE) |>
+  arrange(RMSE) |>
+  knitr::kable(digits = c(0, 1, 1, 2))
+```
+
+```{r}
+#| label: fig-snp-holdout
+#| fig-cap: "Hold-out check for ARIMA(1,1,1). The model is fitted to the estimation set (first 80%) and forecasts the evaluation set. The black line shows the actual values; shaded bands are 80% and 95% prediction intervals."
+#| fig-height: 4
+
+ho_fc |>
+  filter(.model == "ARIMA(1,1,1)") |>
+  autoplot(snp_all |> filter(index > n_e - 60), level = c(80, 95)) +
+  labs(x = "Observation", y = "Price (USD)") +
+  theme_minimal(base_size = 12)
+```
+
+**Reading the check.**
+
+-   **All five models forecast about equally well.** RMSE lies between 97 and 101 (a typical error of about 1.1% to 1.2% of the price), so differences of a few units are not meaningful.
+-   **ARIMA(1,1,1) does not beat the random walk** (RMSE 100.5 against 100.3). This is expected, because its AR and MA estimates nearly cancel and its forecast is almost flat, like the random walk's. Neither model anticipates the dip and recovery in the evaluation period.
+-   **The actual values stay inside the 95% band**, so the intervals are reasonable, but the band is wide.
+-   **The check does not change the model choice.** The chapter selects by the residual test and by AIC, AICc and BIC. The hold-out result is reported as a limitation: on this series, ARIMA(1,1,1) forecasts no better than the random walk benchmark.
+
 
 #### Forecast Plot
 
