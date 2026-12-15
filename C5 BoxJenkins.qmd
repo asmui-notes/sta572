@@ -1073,7 +1073,7 @@ grid.arrange(p_acf_d, p_pacf_d, ncol = 2)
 
 **Working model:** ARIMA(2,1,1), a low-order mixed model used to demonstrate the remaining stages.
 
-Competing models to compare: ARIMA(1,1,0) and ARIMA(2,1,2).
+Competing models to compare: ARIMA(1,1,0), ARIMA(1,1,1) and ARIMA(2,1,2).
 
 ------------------------------------------------------------------------
 
@@ -1088,6 +1088,7 @@ eva_tbl <- as_tsibble(ts(as.numeric(eva_snp)))
 
 m211 <- est_tbl |> model(ARIMA(value ~ 0 + pdq(2,1,1)))
 m110 <- est_tbl |> model(ARIMA(value ~ 0 + pdq(1,1,0)))
+m111 <- est_tbl |> model(ARIMA(value ~ 0 + pdq(1,1,1)))
 m212 <- est_tbl |> model(ARIMA(value ~ 0 + pdq(2,1,2)))
 
 report(m211)
@@ -1104,17 +1105,18 @@ $$
 $$
 
 ::: callout-tip
-**Exercise:** Write the estimated equations for ARIMA(1,1,0) and ARIMA(2,1,2) using the coefficient values from `report()`.
+**Exercise:** Write the estimated equations for ARIMA(1,1,0), ARIMA(1,1,1) and ARIMA(2,1,2) using the coefficient values from `report()`.
 :::
 
 ::: {.callout-tip icon="false" collapse="true"}
 ### Answer
 
-Run `report(m110)` and `report(m212)`. The estimates are:
+Run `report(m110)`, `report(m111)` and `report(m212)`. The estimates are:
 
 | Model | ar1 | ar2 | ma1 | ma2 |
 |:---|---:|---:|---:|---:|
 | ARIMA(1,1,0) | −0.0892 | | | |
+| ARIMA(1,1,1) | −0.9923 | | 0.9565 | |
 | ARIMA(2,1,2) | 1.5738 | −0.9075 | −1.6082 | 0.8643 |
 
 Substitute the estimates into $(1 - \hat\phi_1 B - \hat\phi_2 B^2)(1-B)\,y_t = (1 + \hat\theta_1 B + \hat\theta_2 B^2)\,\varepsilon_t$. Keep the sign of each estimate: a **negative** $\hat\phi$ turns $-\hat\phi B$ into a **plus** term.
@@ -1129,6 +1131,18 @@ Expanding, $y_t = (1+\hat\phi_1)\,y_{t-1} - \hat\phi_1\,y_{t-2} + \varepsilon_t$
 
 $$
 y_t = 0.9108\,y_{t-1} + 0.0892\,y_{t-2} + \varepsilon_t
+$$
+
+**ARIMA(1,1,1):** $\hat\phi_1 = -0.9923,\ \hat\theta_1 = 0.9565$.
+
+$$
+(1 + 0.9923\,B)(1 - B)\,y_t = (1 + 0.9565\,B)\,\varepsilon_t
+$$
+
+Expanding, $y_t = (1+\hat\phi_1)\,y_{t-1} - \hat\phi_1\,y_{t-2} + \varepsilon_t + \hat\theta_1\varepsilon_{t-1}$:
+
+$$
+y_t = 0.0077\,y_{t-1} + 0.9923\,y_{t-2} + \varepsilon_t + 0.9565\,\varepsilon_{t-1}
 $$
 
 **ARIMA(2,1,2):** $\hat\phi_1 = 1.5738,\ \hat\phi_2 = -0.9075,\ \hat\theta_1 = -1.6082,\ \hat\theta_2 = 0.8643$.
@@ -1214,22 +1228,20 @@ Lower AIC / AICc / BIC = better model. BIC penalises complexity more heavily tha
 bind_rows(
   glance(m211) |> mutate(Model = "ARIMA(2,1,1)"),
   glance(m110) |> mutate(Model = "ARIMA(1,1,0)"),
+  glance(m111) |> mutate(Model = "ARIMA(1,1,1)"),
   glance(m212) |> mutate(Model = "ARIMA(2,1,2)")
 ) |>
   select(Model, AIC, AICc, BIC) |>
   arrange(AIC)
 ```
 
-The model with the lowest AIC/BIC is normally preferred. Here the three models are very close: ARIMA(2,1,2) has the lowest AIC, ARIMA(1,1,0) has the lowest BIC, and ARIMA(2,1,1) is only a few points behind on AIC.
+**For model application, use the model with the lowest AIC, AICc and BIC** among those that pass the residual test. All four models pass the Ljung-Box test. **ARIMA(1,1,1)** has the lowest AIC, AICc and BIC, so it is used for the forecast in Stage 4.
 
 ::: callout-note
-**Why ARIMA(2,1,1) is still used in this chapter.**
+**Two points about this choice.**
 
--   It is the **working model** chosen in Stage 1, so carrying it through validation and forecasting shows the complete Box-Jenkins procedure from start to finish. The ACF and PACF do not single it out, because neither shows a clear cut-off.
--   The differences in AIC and BIC are small, and the alternatives do not forecast meaningfully better: on the evaluation set the three models have similar errors (see @tbl-candidate-models in the "Read further" box below).
--   At 20 lags it passes the residual check: the Ljung-Box test and the residual ACF below show that its residuals behave like white noise. This verdict is sensitive to the number of lags (see the box on Ljung-Box lags in the SARIMA section).
-
-In practice a simpler model such as ARIMA(1,1,0) would be just as defensible. Whichever model is chosen, state the reason openly instead of leaving the choice to AIC alone.
+-   **ARIMA(2,1,1) remains the working model** for the worked steps in Stage 3 and the forecast exercise in Stage 4, so that the whole procedure can be followed with one model.
+-   **Check for redundancy.** In ARIMA(1,1,1) the AR estimate ($-0.99$) and the MA estimate ($0.96$) almost cancel, so the model behaves much like a random walk. Its forecasts are nearly flat. Report this when using the model.
 :::
 
 #### Parameter Redundancy
@@ -1301,7 +1313,7 @@ knitr::kable(cand_tbl, digits = c(0, 1, 1, 3, 1),
 
 **How to read the table.** Lower AICc, BIC and test RMSE are better. A Ljung-Box $p$-value above 0.05 means the residuals look like white noise.
 
--   **The residual check cannot separate the models.** Every candidate passes the Ljung-Box test at 20 lags ($p > 0.05$).
+-   **The residual check cannot separate the models.** Every candidate passes the Ljung-Box test ($p > 0.05$).
 -   **AICc and BIC disagree.** AICc favours the largest automatic model, whereas BIC, which penalises extra parameters more heavily, favours the simplest one, the random walk ARIMA(0,1,0).
 -   **The best in-sample fit is not the best forecaster.** The automatic full search has the lowest AICc but by far the worst test RMSE (about 214, against roughly 97–104 for every other model).
 -   **Extra terms buy very little.** The random walk, with no estimated parameters, forecasts about as well as the working model ARIMA(2,1,1). On this series, ARIMA(2,1,1) is a reasonable starting point but not clearly better than its simpler neighbours.
@@ -1312,9 +1324,9 @@ knitr::kable(cand_tbl, digits = c(0, 1, 1, 3, 1),
 cands |> select(`ARIMA(1,1,1)`) |> tidy() |> select(term, estimate, std.error)
 ```
 
-An AR coefficient of about $-0.99$ and an MA coefficient of about $+0.96$ cancel, so this model is really a random walk in disguise (see *Parameter Redundancy* above). Its apparent advantage should not be taken at face value.
+An AR coefficient of about $-0.99$ and an MA coefficient of about $+0.96$ nearly cancel, so this model behaves much like a random walk (see *Parameter Redundancy* above). Its advantage should be interpreted with care.
 
-**How to choose.** No single number decides. Prefer the simplest model whose residuals are white noise and whose test error is no worse than the alternatives, and report the comparison openly. The evaluation set here is short, so differences in RMSE of a few units are not meaningful.
+**How to choose.** The chapter uses the lowest AIC, AICc and BIC among the Stage 3 models for application. State that criterion, and also report the residual test, any redundancy and the test error. The evaluation set here is short, so differences in RMSE of a few units are not meaningful.
 :::
 
 ------------------------------------------------------------------------
@@ -1455,17 +1467,18 @@ $$
 
 ```{r}
 #| label: fig-forecast-nonseasonal
-#| fig-cap: "Ten-step-ahead forecast for the S&P 500 series. The model is refitted to the full available series before forecasting. Shaded bands show 80% and 95% prediction intervals."
+#| fig-cap: "Ten-step-ahead forecast for the S&P 500 series using ARIMA(1,1,1). The model is refitted to the full available series before forecasting. Shaded bands show 80% and 95% prediction intervals."
 #| fig-height: 4
 
 snp_tbl <- as_tsibble(ts(as.numeric(snp)))
 
-m211_full <- snp_tbl |> model(ARIMA(value ~ 0 + pdq(2,1,1)))
+# lowest AIC, AICc and BIC among the Stage 3 models
+m111_full <- snp_tbl |> model(ARIMA(value ~ 0 + pdq(1,1,1)))
 
-m211_full |>
+m111_full |>
   forecast(h = 10) |>
   autoplot(snp_tbl, level = c(80, 95)) +
-  labs(title = "S&P 500 Futures - ARIMA(2,1,1) 10-Step Forecast",
+  labs(title = "S&P 500 Futures - ARIMA(1,1,1) 10-Step Forecast",
        x = "Observation", y = "Price (USD)") +
   theme_minimal(base_size = 12)
 ```
@@ -1739,7 +1752,7 @@ where $T$ is the number of observations used to fit the model. If the rule gives
 -   **Too few lags** can miss autocorrelation at longer lags, especially at seasonal lags. **Too many lags** dilute the test and lower its power.
 -   **Check robustness.** Run the test at two or three values of $h$. If the decision does not change, it can be trusted. If it flips, the residuals may still contain some autocorrelation, so look at the residual ACF and consider a neighbouring model.
 
-The table shows how much this matters for the models in this chapter. The S&P series has $T = 152$ (limit 30); the seasonal series has $T = 82$ (limit 16).
+The table shows how much this matters for the seasonal models in this chapter, where $T = 82$ (limit 16).
 
 ```{r}
 #| label: tbl-lb-lag-sensitivity
@@ -1750,8 +1763,6 @@ lb_at <- function(res, fitdf, lags)
   sapply(lags, function(h) Box.test(res, lag = h, type = "Ljung-Box", fitdf = fitdf)$p.value)
 
 lb_sens <- rbind(
-  data.frame(Model = "ARIMA(2,1,1), S&P 500", h = c(10, 20, 30),
-             p = lb_at(resid211$.resid, 3, c(10, 20, 30))),
   data.frame(Model = "SARIMA(0,1,2)(0,1,1)[12]", h = c(12, 16, 24),
              p = lb_at(residuals(smodel4)$.resid, 3, c(12, 16, 24))),
   data.frame(Model = "SARIMA(1,1,1)(1,1,1)[12]", h = c(12, 16, 24),
@@ -1767,7 +1778,6 @@ knitr::kable(lb_sens, digits = 3, row.names = FALSE,
              col.names = c("Model", "Lags h", "p-value", "Conclusion"))
 ```
 
--   **ARIMA(2,1,1) on the S&P series** is rejected at $h = 10$ but not at $h = 20$ or $h = 30$. The chapter uses $h = 20$.
 -   **SARIMA(1,1,0)(1,1,1)** passes at $h = 24$ (the $2m$ setting used in this chapter) but is rejected at $h = 12$ and $h = 16$, and $h = 16$ is the $T/5$ limit here. Its "white noise" verdict is therefore fragile.
 -   **The other three seasonal models** give the same verdict at every lag setting.
 
@@ -1884,7 +1894,7 @@ best_sarima |>
 | **1 — Identification** | Determine $p$, $d$, $q$ (and $P$, $D$, $Q$ for seasonal) | Time series plot, ACF, PACF, ADF test |
 | **2 — Estimation** | Estimate model parameters | OLS, Maximum Likelihood (R: `ARIMA()`) |
 | **3 — Validation** | Confirm residuals are white noise; select best model | Ljung-Box test, AIC, AICc, BIC |
-| **4 — Application** | Generate point forecasts and prediction intervals | `forecast()`, confidence bands |
+| **4 — Application** | Forecast with the model that has the lowest AIC, AICc and BIC | `forecast()`, confidence bands |
 
 ### ACF and PACF — Quick Reference
 
@@ -1914,8 +1924,29 @@ best_sarima |>
 **Points to remember**
 
 -   A large $p$-value does **not** prove that the model is correct. It only means that no significant autocorrelation was found.
--   The result can change with $h$. The same model is rejected at $h = 10$ ($p = 0.011$), so report the value of $h$ used.
+-   The result can change with $h$, so report the value of $h$ used.
 -   Several models may pass. Use AICc or BIC to choose among them.
+
+### Model Validation Decision Table
+
+| Check | What to look at | Accept the model if | If not |
+|:---|:---|:---|:---|
+| **1. Residual autocorrelation** | Ljung-Box test | $p$-value $> 0.05$ | Add or change AR or MA terms |
+| **2. Residual plots** | ACF and PACF of residuals | No significant spikes, apart from an isolated chance spike | Add a term at the lag concerned, especially a seasonal lag |
+| **3. Redundancy** | Estimates and standard errors | No AR and MA terms that nearly cancel | Report it, and consider reducing $p$ and $q$ |
+| **4. Model selection** | AIC, AICc and BIC, with the same $d$ and $D$ | Lowest values | Choose the model with the lower values |
+| **5. Forecast accuracy** | RMSE or MAPE on hold-out data | Errors are acceptable for the purpose | Report this as a limitation |
+
+Apply checks 1 to 3 to each model first. Check 1 must be passed, while checks 2 and 3 are warnings to be reported. Among the models that pass, **use the one with the lowest AIC, AICc and BIC for model application** (check 4). Check 5 then describes how well it forecasts.
+
+**Example: decision for the seasonal models**
+
+| Model | Ljung-Box $p$ (24 lags) | AIC | AICc | BIC | Decision |
+|:---|--:|--:|--:|--:|:---|
+| SARIMA$(0,1,2)(0,1,1)_{12}$ | 0.902 | 454.9 | 455.5 | 463.8 | **Use for application**: lowest on all three |
+| SARIMA$(2,1,2)(1,1,1)_{12}$ | 0.965 | 457.4 | 459.3 | 473.1 | Passes, not selected |
+| SARIMA$(1,1,1)(1,1,1)_{12}$ | 0.517 | 475.1 | 476.0 | 486.2 | Passes, not selected |
+| SARIMA$(1,1,0)(1,1,1)_{12}$ | 0.148 | 478.3 | 478.9 | 487.2 | Passes at 24 lags, not selected |
 
 ### Information Criteria Summary
 
