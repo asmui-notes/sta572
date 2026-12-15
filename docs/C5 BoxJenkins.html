@@ -2006,7 +2006,7 @@ y_t = 2.5738\,y_{t-1} - 2.4813\,y_{t-2} + 0.9075\,y_{t-3} + \varepsilon_t - 1.60
 <p><span class="math display">\[
 Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h} \frac{r_k^2}{T-k} \tag{22}
 \]</span></p>
-<p>approximately <span class="math inline">\(\chi^2\)</span> with <span class="math inline">\((h - p - q)\)</span> degrees of freedom.</p>
+<p>approximately <span class="math inline">\(\chi^2\)</span> with <span class="math inline">\((h - K)\)</span> degrees of freedom, where <span class="math inline">\(K = p + q\)</span> is the number of estimated ARMA terms.</p>
 <ul>
 <li><span class="math inline">\(H_0\)</span>: Residuals are white noise</li>
 <li><span class="math inline">\(H_1\)</span>: Residuals are not white noise</li>
@@ -3061,7 +3061,7 @@ Q_{\text{calc}} = (T - d)\sum_{k=1}^{h} r_k^2 \tag{32}
 <p><span class="math display">\[
 Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k} \tag{33}
 \]</span></p>
-<p>Both are approximately <span class="math inline">\(\chi^2\)</span> distributed with <span class="math inline">\((h - p - q)\)</span> degrees of freedom.</p>
+<p>Both are approximately <span class="math inline">\(\chi^2\)</span> distributed with <span class="math inline">\((h - K)\)</span> degrees of freedom, where <span class="math inline">\(K = p + q\)</span> for a non-seasonal model and <span class="math inline">\(K = p + q + P + Q\)</span> for a seasonal model.</p>
 <p><strong>How many lags to use:</strong></p>
 <ul>
 <li>General rule: use <span class="math inline">\(h = \sqrt{n}\)</span> (e.g., <span class="math inline">\(n=100 \Rightarrow h=10\)</span>)</li>
@@ -3083,27 +3083,28 @@ Read further: how many lags should the Ljung-Box test use? (click to expand)
 <div class="callout-body-container callout-body">
 <p>The Ljung-Box verdict can change with <span class="math inline">\(h\)</span>, so choose <span class="math inline">\(h\)</span> <strong>before</strong> looking at the <span class="math inline">\(p\)</span>-value. A widely used guideline (Hyndman and Athanasopoulos) is:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 44%">
+<col style="width: 55%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Data</th>
 <th style="text-align: center;">Lags <span class="math inline">\(h\)</span></th>
-<th style="text-align: center;">Upper limit</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Non-seasonal</td>
-<td style="text-align: center;">10</td>
-<td style="text-align: center;"><span class="math inline">\(h \le T/5\)</span></td>
+<td style="text-align: center;">10, or <span class="math inline">\(\sqrt{n}\)</span> (12 for the S&amp;P 500 example, <span class="math inline">\(n = 152\)</span>)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Seasonal, period <span class="math inline">\(m\)</span></td>
 <td style="text-align: center;"><span class="math inline">\(2m\)</span> (24 for monthly data)</td>
-<td style="text-align: center;"><span class="math inline">\(h \le T/5\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>where <span class="math inline">\(T\)</span> is the number of observations used to fit the model. If the rule gives a value above <span class="math inline">\(T/5\)</span>, use <span class="math inline">\(T/5\)</span>. The <span class="math inline">\(h = \sqrt{n}\)</span> rule above is another common choice, and it is the one used for the S&amp;P 500 example (<span class="math inline">\(n = 152\)</span>, so <span class="math inline">\(h = 12\)</span>).</p>
+<p>Hyndman and Athanasopoulos also cap <span class="math inline">\(h\)</span> at <span class="math inline">\(T/5\)</span>, where <span class="math inline">\(T\)</span> is the number of observations used to fit the model, because the test performs poorly when <span class="math inline">\(h\)</span> is large relative to <span class="math inline">\(T\)</span>. The cap does not matter for the S&amp;P 500 example (<span class="math inline">\(T/5 \approx 30\)</span>). For the IPI series <span class="math inline">\(T = 82\)</span>, so <span class="math inline">\(T/5 \approx 16\)</span> is below <span class="math inline">\(2m = 24\)</span>. This chapter keeps <span class="math inline">\(h = 2m = 24\)</span> for the seasonal models, as in the course guideline, and the table below shows how the verdict changes at <span class="math inline">\(h = 12\)</span>, 16 and 24.</p>
 <ul>
 <li><strong>Degrees of freedom.</strong> Set <code>fitdf</code> to the number of estimated ARMA terms (<span class="math inline">\(p + q + P + Q\)</span>). The test has <span class="math inline">\(h - \text{fitdf}\)</span> degrees of freedom, so <span class="math inline">\(h\)</span> must be larger than that.</li>
 <li><strong>Too few lags</strong> can miss autocorrelation at longer lags, especially at seasonal lags. <strong>Too many lags</strong> dilute the test and lower its power.</li>
@@ -3509,7 +3510,7 @@ Figure&nbsp;20: SARIMA forecast for IPI Manufacturing. The best model (selected 
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Choice of <span class="math inline">\(h\)</span></strong></td>
-<td style="text-align: left;"><span class="math inline">\(h = \sqrt{T}\)</span> for non-seasonal data (12 for the S&amp;P 500 estimation set, <span class="math inline">\(T = 152\)</span>) or <span class="math inline">\(2m\)</span> for seasonal data, not above <span class="math inline">\(T/5\)</span>. Another common choice for non-seasonal data is 10</td>
+<td style="text-align: left;"><span class="math inline">\(h = \sqrt{T}\)</span> for non-seasonal data (12 for the S&amp;P 500 estimation set, <span class="math inline">\(T = 152\)</span>) or <span class="math inline">\(2m\)</span> for seasonal data. Another common choice for non-seasonal data is 10. Some texts also cap <span class="math inline">\(h\)</span> at <span class="math inline">\(T/5\)</span>, which would be 16 for the IPI series, so report the <span class="math inline">\(h\)</span> used</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>In R</strong></td>

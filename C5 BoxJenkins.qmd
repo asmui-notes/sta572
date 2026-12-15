@@ -1186,7 +1186,7 @@ $$
 Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h} \frac{r_k^2}{T-k} \tag{22}
 $$
 
-approximately $\chi^2$ with $(h - p - q)$ degrees of freedom.
+approximately $\chi^2$ with $(h - K)$ degrees of freedom, where $K = p + q$ is the number of estimated ARMA terms.
 
 -   $H_0$: Residuals are white noise
 -   $H_1$: Residuals are not white noise
@@ -1820,7 +1820,7 @@ $$
 Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k} \tag{33}
 $$
 
-Both are approximately $\chi^2$ distributed with $(h - p - q)$ degrees of freedom.
+Both are approximately $\chi^2$ distributed with $(h - K)$ degrees of freedom, where $K = p + q$ for a non-seasonal model and $K = p + q + P + Q$ for a seasonal model.
 
 **How many lags to use:**
 
@@ -1834,12 +1834,12 @@ Both are approximately $\chi^2$ distributed with $(h - p - q)$ degrees of freedo
 
 The Ljung-Box verdict can change with $h$, so choose $h$ **before** looking at the $p$-value. A widely used guideline (Hyndman and Athanasopoulos) is:
 
-| Data | Lags $h$ | Upper limit |
-|:---|:---:|:---:|
-| Non-seasonal | 10 | $h \le T/5$ |
-| Seasonal, period $m$ | $2m$ (24 for monthly data) | $h \le T/5$ |
+| Data | Lags $h$ |
+|:---|:---:|
+| Non-seasonal | 10, or $\sqrt{n}$ (12 for the S&P 500 example, $n = 152$) |
+| Seasonal, period $m$ | $2m$ (24 for monthly data) |
 
-where $T$ is the number of observations used to fit the model. If the rule gives a value above $T/5$, use $T/5$. The $h = \sqrt{n}$ rule above is another common choice, and it is the one used for the S&P 500 example ($n = 152$, so $h = 12$).
+Hyndman and Athanasopoulos also cap $h$ at $T/5$, where $T$ is the number of observations used to fit the model, because the test performs poorly when $h$ is large relative to $T$. The cap does not matter for the S&P 500 example ($T/5 \approx 30$). For the IPI series $T = 82$, so $T/5 \approx 16$ is below $2m = 24$. This chapter keeps $h = 2m = 24$ for the seasonal models, as in the course guideline, and the table below shows how the verdict changes at $h = 12$, 16 and 24.
 
 -   **Degrees of freedom.** Set `fitdf` to the number of estimated ARMA terms ($p + q + P + Q$). The test has $h - \text{fitdf}$ degrees of freedom, so $h$ must be larger than that.
 -   **Too few lags** can miss autocorrelation at longer lags, especially at seasonal lags. **Too many lags** dilute the test and lower its power.
@@ -2009,7 +2009,7 @@ best_sarima |>
 | **Statistic** | $Q^* = T(T+2)\sum_{k=1}^{h} r_k^2/(T-k)$, Equation (33) |
 | **Distribution** | $\chi^2$ with $h - K$ degrees of freedom, where $K = p + q + P + Q$ |
 | **Decision** | Reject $H_0$ if $p$-value $< 0.05$, or if $Q^*$ exceeds the critical value |
-| **Choice of $h$** | $h = \sqrt{T}$ for non-seasonal data (12 for the S&P 500 estimation set, $T = 152$) or $2m$ for seasonal data, not above $T/5$. Another common choice for non-seasonal data is 10 |
+| **Choice of $h$** | $h = \sqrt{T}$ for non-seasonal data (12 for the S&P 500 estimation set, $T = 152$) or $2m$ for seasonal data. Another common choice for non-seasonal data is 10. Some texts also cap $h$ at $T/5$, which would be 16 for the IPI series, so report the $h$ used |
 | **In R** | `Box.test(res, lag = h, type = "Ljung-Box", fitdf = K)` |
 
 **Example.** For ARIMA(2,1,1) on the S&P 500 series with $h = 12$ and $K = 3$: $Q^* = 18.53$ with 9 degrees of freedom. This is above the 5% critical value of 16.92 ($p = 0.030$), so we reject $H_0$ and the model fails this check.
