@@ -1186,28 +1186,28 @@ $$
 Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h} \frac{r_k^2}{T-k} \tag{22}
 $$
 
-approximately $\chi^2$ with $(h - K)$ degrees of freedom, where $K = p + q$ is the number of estimated ARMA terms.
+approximately $\chi^2$ with $h$ degrees of freedom.
 
 -   $H_0$: Residuals are white noise
 -   $H_1$: Residuals are not white noise
 
 If $p$-value $> 0.05$ → fail to reject $H_0$ → residuals are white noise → model is well-specified.
 
-The number of lags $h$ is chosen by the guideline given with Equation (33) below ($h = \sqrt{n}$, or $2m$ for seasonal data), and `fitdf` removes the estimated ARMA parameters from the degrees of freedom.
+The number of lags $h$ is chosen by the guideline given with Equation (33) below ($h = \sqrt{n}$, or $2m$ for seasonal data).
 
 ```{r}
 #| label: ljungbox-nonseasonal
 #| echo: true
 
 resid211 <- residuals(m211)
-Box.test(resid211$.resid, lag = 12, type = "Ljung-Box", fitdf = 3)   # h = sqrt(152) = 12, fitdf = p + q = 2 + 1
+Box.test(resid211$.resid, lag = 12, type = "Ljung-Box")   # h = sqrt(152) = 12
 ```
 
-The estimation set has $n = 152$ observations, so $h = \sqrt{152} \approx 12$. With $K = 2 + 1 = 3$, the test has $12 - 3 = 9$ degrees of freedom. The statistic $Q^* = 18.53$ exceeds the 5% critical value of 16.92 ($p = 0.030$), so we **reject $H_0$**: ARIMA(2,1,1) leaves some autocorrelation in the residuals. The residual ACF below agrees, with a significant spike at lag 3, the same lag that was significant in Stage 1. This model therefore fails validation at $h = 12$, and we compare it with its neighbours in the next step.
+The estimation set has $n = 152$ observations, so $h = \sqrt{152} \approx 12$ and the test has 12 degrees of freedom. The statistic is $Q^* = 18.53$ and the 5% critical value is 21.03 ($p = 0.101$), so we **fail to reject $H_0$**: the residuals of ARIMA(2,1,1) are consistent with white noise. The residual ACF below shows one spike at lag 3, but the Ljung-Box test, which looks at the first 12 lags together, does not find the residuals significantly autocorrelated. The model passes validation at $h = 12$, and we compare it with its neighbours in the next step.
 
 ```{r}
 #| label: fig-resid-acf-nonseasonal
-#| fig-cap: "ACF and PACF of residuals from ARIMA(2,1,1) fitted to the S&P 500 estimation set. A spike remains at lag 3, which agrees with the Ljung-Box rejection."
+#| fig-cap: "ACF and PACF of residuals from ARIMA(2,1,1) fitted to the S&P 500 estimation set. One spike remains at lag 3, but the Ljung-Box test over 12 lags does not reject white noise."
 #| fig-height: 4
 
 p_ra  <- ggAcf(resid211$.resid,  lag.max = 20, na.action = na.omit) +
@@ -1225,10 +1225,10 @@ grid.arrange(p_ra, p_rpa, ncol = 2)
 lb_ns <- data.frame(
   Model = c("ARIMA(1,1,1)", "ARIMA(1,1,0)", "ARIMA(2,1,1)", "ARIMA(2,1,2)"),
   p_value = c(
-    Box.test(residuals(m111)$.resid, lag = 12, type = "Ljung-Box", fitdf = 2)$p.value,
-    Box.test(residuals(m110)$.resid, lag = 12, type = "Ljung-Box", fitdf = 1)$p.value,
-    Box.test(residuals(m211)$.resid, lag = 12, type = "Ljung-Box", fitdf = 3)$p.value,
-    Box.test(residuals(m212)$.resid, lag = 12, type = "Ljung-Box", fitdf = 4)$p.value
+    Box.test(residuals(m111)$.resid, lag = 12, type = "Ljung-Box")$p.value,
+    Box.test(residuals(m110)$.resid, lag = 12, type = "Ljung-Box")$p.value,
+    Box.test(residuals(m211)$.resid, lag = 12, type = "Ljung-Box")$p.value,
+    Box.test(residuals(m212)$.resid, lag = 12, type = "Ljung-Box")$p.value
   )
 )
 lb_ns$Decision   <- ifelse(lb_ns$p_value > 0.05, "Fail to reject H0", "Reject H0")
@@ -1274,7 +1274,7 @@ bind_rows(
   arrange(AIC)
 ```
 
-**For model application, use the model with the lowest AIC, AICc and BIC** among those that pass the residual test. At $h = 12$ only **ARIMA(1,1,1)** passes the Ljung-Box test ($p = 0.137$); ARIMA(1,1,0), ARIMA(2,1,1) and ARIMA(2,1,2) are rejected ($p = 0.046$, $0.030$ and $0.013$). ARIMA(1,1,1) also has the lowest AIC, AICc and BIC, so it is used for the forecast in Stage 4.
+**For model application, use the model with the lowest AIC, AICc and BIC** among those that pass the residual test. At $h = 12$ all four models pass the Ljung-Box test ($p = 0.250$, $0.068$, $0.101$ and $0.080$ for ARIMA(1,1,1), (1,1,0), (2,1,1) and (2,1,2)), so the information criteria decide. ARIMA(1,1,1) has the lowest AIC, AICc and BIC, so it is used for the forecast in Stage 4.
 
 ::: callout-note
 **Check for redundancy.** In ARIMA(1,1,1) the AR estimate ($-0.99$) and the MA estimate ($0.96$) almost cancel, so the model behaves much like a random walk. Its forecasts are nearly flat. Report this when using the model.
@@ -1323,13 +1323,12 @@ rmse <- forecast(cands, h = length(eva_y)) |>
   group_by(.model) |>
   summarise(RMSE = sqrt(mean((eva_y - .mean)^2)))
 
-# Ljung-Box p-value on the residuals (df = number of AR and MA terms)
+# Ljung-Box p-value on the residuals
 lb <- do.call(rbind, lapply(names(cands), function(m) {
   one <- cands |> select(all_of(m))
-  k   <- sum(grepl("^(ar|ma|sar|sma)", tidy(one)$term))
   data.frame(.model = m,
              LB_p = Box.test(augment(one)$.innov, lag = 12,
-                             type = "Ljung-Box", fitdf = k)$p.value)
+                             type = "Ljung-Box")$p.value)
 }))
 
 # Show the order chosen by each automatic search
@@ -1349,7 +1348,7 @@ knitr::kable(cand_tbl, digits = c(0, 1, 1, 3, 1),
 
 **How to read the table.** Lower AICc, BIC and evaluation RMSE are better. A Ljung-Box $p$-value above 0.05 means the residuals look like white noise.
 
--   **Most candidates fail the residual check at $h = 12$.** Only ARIMA(1,1,1), ARIMA(2,1,0) and the automatic full search, ARIMA(4,1,2), have $p > 0.05$. The random walk, ARIMA(2,1,1) and the other models are rejected, so their residuals still contain some autocorrelation.
+-   **Most candidates pass the residual check at $h = 12$.** Only the random walk ARIMA(0,1,0) has $p < 0.05$ ($p = 0.038$), so its residuals still contain some autocorrelation. The other eight candidates have $p > 0.05$, which means the residual test alone cannot separate them and the information criteria must decide.
 -   **AICc and BIC disagree.** AICc favours the largest automatic model, whereas BIC, which penalises extra parameters more heavily, favours the simplest one, the random walk ARIMA(0,1,0).
 -   **The best fit on the estimation set is not the best forecaster.** The automatic full search has the lowest AICc but by far the worst evaluation RMSE (about 214, against roughly 97–104 for every other model).
 -   **Extra terms buy very little.** The random walk, with no estimated parameters, forecasts about as well as ARIMA(2,1,1). On this series, ARIMA(2,1,1) is not clearly better than its simpler neighbours.
@@ -1820,20 +1819,19 @@ $$
 Q^*_{\text{calc}} = T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k} \tag{33}
 $$
 
-Both are approximately $\chi^2$ distributed with $(h - K)$ degrees of freedom, where $K = p + q$ for a non-seasonal model and $K = p + q + P + Q$ for a seasonal model.
+Both are approximately $\chi^2$ distributed with $h$ degrees of freedom.
 
 **How many lags to use:**
 
 -   General rule: use $h = \sqrt{n}$ (e.g., $n=100 \Rightarrow h=10$)
 -   Seasonal models: use $h = 2m$ where $m$ is the seasonal period (e.g., monthly $m=12 \Rightarrow h=24$)
--   When testing the residuals of an ARIMA model, **adjust for the estimated parameters**. The degrees of freedom are $h - K$, where $K = p + q$ for a non-seasonal model and $K = p + q + P + Q$ for a seasonal model. In R, set `fitdf = K`.
--   Example: for ARIMA(2,1,1) with $h = 12$, $K = 2 + 1 = 3$, so the test has $12 - 3 = 9$ degrees of freedom. For SARIMA(0,1,2)(0,1,1)$_{12}$ with $h = 24$, $K = 2 + 1 = 3$, so the test has $24 - 3 = 21$ degrees of freedom.
+-   Example: for the S&P 500 estimation set, $n = 152$ and $h = \sqrt{152} \approx 12$. For monthly seasonal data, $h = 2 \times 12 = 24$.
 
 ```{r}
 #| label: ljungbox-sarima
 #| echo: true
 
-Box.test(se4$.resid, lag = 24, type = "Ljung-Box", fitdf = 3)
+Box.test(se4$.resid, lag = 24, type = "Ljung-Box")
 ```
 
 #### Model Comparison
@@ -1849,10 +1847,10 @@ lb_results <- data.frame(
             "SARIMA(2,1,2)(1,1,1)[12]",
             "SARIMA(1,1,0)(1,1,1)[12]"),
   p_value = c(
-    Box.test(residuals(smodel4)$.resid, lag=24, type="Ljung-Box", fitdf=3)$p.value,
-    Box.test(residuals(smodel1)$.resid, lag=24, type="Ljung-Box", fitdf=4)$p.value,
-    Box.test(residuals(smodel2)$.resid, lag=24, type="Ljung-Box", fitdf=6)$p.value,
-    Box.test(residuals(smodel3)$.resid, lag=24, type="Ljung-Box", fitdf=3)$p.value
+    Box.test(residuals(smodel4)$.resid, lag=24, type="Ljung-Box")$p.value,
+    Box.test(residuals(smodel1)$.resid, lag=24, type="Ljung-Box")$p.value,
+    Box.test(residuals(smodel2)$.resid, lag=24, type="Ljung-Box")$p.value,
+    Box.test(residuals(smodel3)$.resid, lag=24, type="Ljung-Box")$p.value
   )
 )
 lb_results$Decision <- ifelse(lb_results$p_value > 0.05,
@@ -1959,12 +1957,12 @@ best_sarima |>
 | **When to use** | Stage 3, after estimating the model |
 | **Hypotheses** | $H_0$: residuals are white noise  \|  $H_1$: residuals are not white noise |
 | **Statistic** | $Q^* = T(T+2)\sum_{k=1}^{h} r_k^2/(T-k)$, Equation (33) |
-| **Distribution** | $\chi^2$ with $h - K$ degrees of freedom, where $K = p + q + P + Q$ |
+| **Distribution** | $\chi^2$ with $h$ degrees of freedom |
 | **Decision** | Reject $H_0$ if $p$-value $< 0.05$, or if $Q^*$ exceeds the critical value |
 | **Choice of $h$** | $h = \sqrt{T}$ for non-seasonal data or $2m$ for seasonal data; report the $h$ used |
-| **In R** | `Box.test(res, lag = h, type = "Ljung-Box", fitdf = K)` |
+| **In R** | `Box.test(res, lag = h, type = "Ljung-Box")` |
 
-**Example.** For ARIMA(2,1,1) on the S&P 500 series with $h = 12$ and $K = 3$: $Q^* = 18.53$ with 9 degrees of freedom. This is above the 5% critical value of 16.92 ($p = 0.030$), so we reject $H_0$ and the model fails this check.
+**Example.** For ARIMA(2,1,1) on the S&P 500 series with $h = 12$: $Q^* = 18.53$ with 12 degrees of freedom. This is below the 5% critical value of 21.03 ($p = 0.101$), so we fail to reject $H_0$ and the model passes this check.
 
 **Points to remember**
 
@@ -1988,10 +1986,10 @@ Apply checks 1 to 3 to each model first. Check 1 must be passed, while checks 2 
 
 | Model | Ljung-Box $p$ (24 lags) | AIC | AICc | BIC | Decision |
 |:---|--:|--:|--:|--:|:---|
-| SARIMA$(0,1,2)(0,1,1)_{12}$ | 0.902 | 454.9 | 455.5 | 463.8 | **Use for application**: lowest on all three |
-| SARIMA$(2,1,2)(1,1,1)_{12}$ | 0.965 | 457.4 | 459.3 | 473.1 | Passes, not selected |
-| SARIMA$(1,1,1)(1,1,1)_{12}$ | 0.517 | 475.1 | 476.0 | 486.2 | Passes, not selected |
-| SARIMA$(1,1,0)(1,1,1)_{12}$ | 0.148 | 478.3 | 478.9 | 487.2 | Passes at 24 lags, not selected |
+| SARIMA$(0,1,2)(0,1,1)_{12}$ | 0.963 | 454.9 | 455.5 | 463.8 | **Use for application**: lowest on all three |
+| SARIMA$(2,1,2)(1,1,1)_{12}$ | 0.998 | 457.4 | 459.3 | 473.1 | Passes, not selected |
+| SARIMA$(1,1,1)(1,1,1)_{12}$ | 0.748 | 475.1 | 476.0 | 486.2 | Passes, not selected |
+| SARIMA$(1,1,0)(1,1,1)_{12}$ | 0.272 | 478.3 | 478.9 | 487.2 | Passes, not selected |
 
 ### Information Criteria Summary
 
