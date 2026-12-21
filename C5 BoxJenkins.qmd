@@ -1102,8 +1102,8 @@ Competing models to compare: ARIMA(1,1,0), ARIMA(1,1,1) and ARIMA(2,1,2).
 est_tbl <- as_tsibble(ts(as.numeric(est_snp)))
 eva_tbl <- as_tsibble(ts(as.numeric(eva_snp)))
 
-m211 <- est_tbl |> model(ARIMA(value ~ pdq(2,1,1)))
-m110 <- est_tbl |> model(ARIMA(value ~ pdq(1,1,0)))
+m211 <- est_tbl |> model(ARIMA(value ~ 0 + pdq(2,1,1)))
+m110 <- est_tbl |> model(ARIMA(value ~ 0 + pdq(1,1,0)))
 m111 <- est_tbl |> model(ARIMA(value ~ 0 + pdq(1,1,1)))
 m212 <- est_tbl |> model(ARIMA(value ~ 0 + pdq(2,1,2)))
 
@@ -1296,7 +1296,7 @@ which superficially resembles ARMA(1,1) but is not a genuinely different model. 
 Instead of fitting one model, fit a small set of **candidates** and compare them side by side. The candidates below are the initial candidate ARIMA(2,1,1), some neighbouring orders, the random walk ARIMA(0,1,0) as a simple benchmark, and two automatic searches. Two choices keep the comparison fair:
 
 -   **$d$ is fixed at 1** (decided in Stage 1). AIC, AICc and BIC can only be compared between models with the *same* differencing.
--   **Every model is fitted without a constant**, so that none of them includes a drift term.
+-   **Every model is fitted without a constant** (`0 +` in the formula), so that none of them silently includes a drift term.
 
 ```{r}
 #| label: tbl-candidate-models
@@ -1305,10 +1305,10 @@ Instead of fitting one model, fit a small set of **candidates** and compare them
 eva_y <- as.numeric(eva_snp)
 
 cands <- est_tbl |> model(
-  `ARIMA(0,1,0)`            = ARIMA(value ~ pdq(0,1,0)),   # random walk benchmark
-  `ARIMA(2,1,1)`            = ARIMA(value ~ pdq(2,1,1)),   # initial candidate
-  `ARIMA(1,1,0)`            = ARIMA(value ~ pdq(1,1,0)),
-  `ARIMA(0,1,1)`            = ARIMA(value ~ pdq(0,1,1)),
+  `ARIMA(0,1,0)`            = ARIMA(value ~ 0 + pdq(0,1,0)),   # random walk benchmark
+  `ARIMA(2,1,1)`            = ARIMA(value ~ 0 + pdq(2,1,1)),   # initial candidate
+  `ARIMA(1,1,0)`            = ARIMA(value ~ 0 + pdq(1,1,0)),
+  `ARIMA(0,1,1)`            = ARIMA(value ~ 0 + pdq(0,1,1)),
   `ARIMA(1,1,1)`            = ARIMA(value ~ 0 + pdq(1,1,1)),
   `ARIMA(2,1,0)`            = ARIMA(value ~ 0 + pdq(2,1,0)),
   `ARIMA(2,1,2)`            = ARIMA(value ~ 0 + pdq(2,1,2)),
@@ -1503,10 +1503,10 @@ snp_all <- as_tsibble(ts(as.numeric(snp)))      # full series, index 1, 2, ..., 
 
 ho_fits <- est_tbl |> model(
   `ARIMA(1,1,1)`        = ARIMA(value ~ 0 + pdq(1,1,1)),
-  `ARIMA(1,1,0)`        = ARIMA(value ~ pdq(1,1,0)),
-  `ARIMA(2,1,1)`        = ARIMA(value ~ pdq(2,1,1)),
+  `ARIMA(1,1,0)`        = ARIMA(value ~ 0 + pdq(1,1,0)),
+  `ARIMA(2,1,1)`        = ARIMA(value ~ 0 + pdq(2,1,1)),
   `ARIMA(2,1,2)`        = ARIMA(value ~ 0 + pdq(2,1,2)),
-  `Random walk (0,1,0)` = ARIMA(value ~ pdq(0,1,0))
+  `Random walk (0,1,0)` = ARIMA(value ~ 0 + pdq(0,1,0))
 )
 
 ho_fc <- ho_fits |> forecast(h = nrow(eva_tbl))
@@ -1738,7 +1738,7 @@ ipi_tbl  <- as_tsibble(ipi_ts)
 
 smodel1 <- sest_tbl |> model(ARIMA(value ~ pdq(1,1,1) + PDQ(1,1,1)))
 smodel2 <- sest_tbl |> model(ARIMA(value ~ pdq(2,1,2) + PDQ(1,1,1)))
-smodel3 <- sest_tbl |> model(ARIMA(value ~ pdq(1,1,0) + PDQ(1,1,1)))
+smodel3 <- sest_tbl |> model(ARIMA(value ~ 0 + pdq(1,1,0) + PDQ(1,1,1)))
 smodel4 <- sest_tbl |> model(ARIMA(value ~ pdq(0,1,2) + PDQ(0,1,1)))  # suggested model
 
 report(smodel4)
@@ -1888,7 +1888,7 @@ sfits <- sest_tbl |> model(
   `SARIMA(0,1,2)(0,1,1)[12]` = ARIMA(value ~ pdq(0,1,2) + PDQ(0,1,1)),
   `SARIMA(1,1,1)(1,1,1)[12]` = ARIMA(value ~ pdq(1,1,1) + PDQ(1,1,1)),
   `SARIMA(2,1,2)(1,1,1)[12]` = ARIMA(value ~ pdq(2,1,2) + PDQ(1,1,1)),
-  `SARIMA(1,1,0)(1,1,1)[12]` = ARIMA(value ~ pdq(1,1,0) + PDQ(1,1,1))
+  `SARIMA(1,1,0)(1,1,1)[12]` = ARIMA(value ~ 0 + pdq(1,1,0) + PDQ(1,1,1))
 )
 
 sfits |>
