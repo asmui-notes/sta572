@@ -2359,7 +2359,7 @@ Exercise
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The price of S&amp;P 500 futures (daily data, 190 observations, April 1 – December 30, 2025) was fitted with an ARIMA(1,1,1) model, producing the following output.</p>
+<p>The price of S&amp;P 500 futures (daily data, 177 observations, April 1 – December 10, 2025) was fitted with an ARIMA(1,1,1) model, producing the following output.</p>
 <p><strong>Model coefficients:</strong></p>
 <table class="caption-top table">
 <thead>
@@ -2372,13 +2372,13 @@ Exercise
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Estimate</td>
-<td style="text-align: center;">−0.9949</td>
-<td style="text-align: center;">0.9659</td>
+<td style="text-align: center;">−0.9936</td>
+<td style="text-align: center;">0.9626</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Std. Error</td>
-<td style="text-align: center;">0.0093</td>
-<td style="text-align: center;">0.0263</td>
+<td style="text-align: center;">0.0112</td>
+<td style="text-align: center;">0.0290</td>
 </tr>
 </tbody>
 </table>
@@ -2400,26 +2400,26 @@ Exercise
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Dec 26, 2025 (obs 188)</td>
-<td style="text-align: right;">6,979.25</td>
-<td style="text-align: right;">6,977.60</td>
-<td style="text-align: right;">1.65</td>
+<td style="text-align: left;">Dec 8, 2025 (obs 175)</td>
+<td style="text-align: right;">6,855.75</td>
+<td style="text-align: right;">6,879.00</td>
+<td style="text-align: right;">−23.25</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Dec 29, 2025 (obs 189)</td>
-<td style="text-align: right;">6,955.00</td>
-<td style="text-align: right;">6,984.08</td>
-<td style="text-align: right;">−29.08</td>
+<td style="text-align: left;">Dec 9, 2025 (obs 176)</td>
+<td style="text-align: right;">6,848.25</td>
+<td style="text-align: right;">6,855.72</td>
+<td style="text-align: right;">−7.47</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Dec 30, 2025 (obs 190)</td>
-<td style="text-align: right;">6,944.25</td>
-<td style="text-align: right;">6,951.04</td>
-<td style="text-align: right;">−6.79</td>
+<td style="text-align: left;">Dec 10, 2025 (obs 177)</td>
+<td style="text-align: right;">6,891.75</td>
+<td style="text-align: right;">6,848.51</td>
+<td style="text-align: right;">43.24</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Prove that the S&amp;P 500 forecast for December 31, 2025 (obs 191) and January 2, 2026 (obs 192) are 6,948.39 and 6,944.27 respectively.</strong></p>
+<p><strong>Prove that the S&amp;P 500 forecasts for December 11, 2025 (obs 178) and December 12, 2025 (obs 179) are 6,890.15 and 6,891.74 respectively.</strong></p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
@@ -2447,37 +2447,37 @@ Answer
 <p><span class="math display">\[
 y_t = (1+\hat\phi_1)\,y_{t-1} - \hat\phi_1\,y_{t-2} + \varepsilon_t + \hat\theta_1\,\varepsilon_{t-1} \tag{30}
 \]</span></p>
-<p>With <span class="math inline">\(\hat\phi_1 = -0.9949\)</span> and <span class="math inline">\(\hat\theta_1 = 0.9659\)</span>:</p>
+<p>With <span class="math inline">\(\hat\phi_1 = -0.9936\)</span> and <span class="math inline">\(\hat\theta_1 = 0.9626\)</span>:</p>
 <p><span class="math display">\[
-y_t = 0.0051\,y_{t-1} + 0.9949\,y_{t-2} + \varepsilon_t + 0.9659\,\varepsilon_{t-1}
+y_t = 0.0064\,y_{t-1} + 0.9936\,y_{t-2} + \varepsilon_t + 0.9626\,\varepsilon_{t-1}
 \]</span></p>
-<p><strong>Step 2 — One-step-ahead forecast:</strong> <span class="math inline">\(\hat{y}_{191|190}\)</span> (December 31, 2025)</p>
-<p>Substitute <span class="math inline">\(t = T+1 = 191\)</span>. Set <span class="math inline">\(\varepsilon_{T+1} = 0\)</span> (future error unknown); replace the past error with its residual (<span class="math inline">\(\varepsilon_T = -6.79\)</span>):</p>
+<p><strong>Step 2 — One-step-ahead forecast:</strong> <span class="math inline">\(\hat{y}_{178|177}\)</span> (December 11, 2025)</p>
+<p>Substitute <span class="math inline">\(t = T+1 = 178\)</span>. Set <span class="math inline">\(\varepsilon_{T+1} = 0\)</span> (future error unknown); replace the past error with its residual (<span class="math inline">\(\varepsilon_T = 43.24\)</span>):</p>
 <p><span class="math display">\[
-\hat{y}_{191} = 0.0051\,y_{190} + 0.9949\,y_{189} + \hat\theta_1\,\varepsilon_{190}
-\]</span></p>
-<p><span class="math display">\[
-= 0.0051 \times 6944.25 \;+\; 0.9949 \times 6955.00 \;+\; 0.9659\times(-6.79)
+\hat{y}_{178} = 0.0064\,y_{177} + 0.9936\,y_{176} + \hat\theta_1\,\varepsilon_{177}
 \]</span></p>
 <p><span class="math display">\[
-= 35.42 \;+\; 6{,}919.53 \;-\; 6.56
+= 0.0064 \times 6891.75 \;+\; 0.9936 \times 6848.25 \;+\; 0.9626\times 43.24
 \]</span></p>
 <p><span class="math display">\[
-\boxed{\hat{y}_{191} = 6{,}948.39}
-\]</span></p>
-<p><strong>Step 3 — Two-step-ahead forecast:</strong> <span class="math inline">\(\hat{y}_{192|190}\)</span> (January 2, 2026)</p>
-<p>Substitute <span class="math inline">\(t = T+2 = 192\)</span>. Set <span class="math inline">\(\varepsilon_{T+2} = \varepsilon_{T+1} = 0\)</span>; replace <span class="math inline">\(y_{T+1}\)</span> with <span class="math inline">\(\hat{y}_{191} = 6{,}948.39\)</span>:</p>
-<p><span class="math display">\[
-\hat{y}_{192} = 0.0051\,\hat{y}_{191} + 0.9949\,y_{190}
+= 44.11 \;+\; 6{,}804.42 \;+\; 41.62
 \]</span></p>
 <p><span class="math display">\[
-= 0.0051 \times 6948.39 \;+\; 0.9949 \times 6944.25
+\boxed{\hat{y}_{178} = 6{,}890.15}
+\]</span></p>
+<p><strong>Step 3 — Two-step-ahead forecast:</strong> <span class="math inline">\(\hat{y}_{179|177}\)</span> (December 12, 2025)</p>
+<p>Substitute <span class="math inline">\(t = T+2 = 179\)</span>. Set <span class="math inline">\(\varepsilon_{T+2} = \varepsilon_{T+1} = 0\)</span>; replace <span class="math inline">\(y_{T+1}\)</span> with <span class="math inline">\(\hat{y}_{178} = 6{,}890.15\)</span>:</p>
+<p><span class="math display">\[
+\hat{y}_{179} = 0.0064\,\hat{y}_{178} + 0.9936\,y_{177}
 \]</span></p>
 <p><span class="math display">\[
-= 35.44 \;+\; 6{,}908.83
+= 0.0064 \times 6890.15 \;+\; 0.9936 \times 6891.75
 \]</span></p>
 <p><span class="math display">\[
-\boxed{\hat{y}_{192} = 6{,}944.27}
+= 44.10 \;+\; 6{,}847.64
+\]</span></p>
+<p><span class="math display">\[
+\boxed{\hat{y}_{179} = 6{,}891.74}
 \]</span></p>
 </div>
 </div>

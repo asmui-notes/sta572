@@ -1401,24 +1401,24 @@ The process continues for all future periods $h = 3, 4, \ldots$
 ::: {.callout-note icon="false"}
 ### Exercise
 
-The price of S&P 500 futures (daily data, 190 observations, April 1 – December 30, 2025) was fitted with an ARIMA(1,1,1) model, producing the following output.
+The price of S&P 500 futures (daily data, 177 observations, April 1 – December 10, 2025) was fitted with an ARIMA(1,1,1) model, producing the following output.
 
 **Model coefficients:**
 
 |            |  ar1    |  ma1   |
 |:-----------|:-------:|:------:|
-| Estimate   | −0.9949 | 0.9659 |
-| Std. Error | 0.0093  | 0.0263 |
+| Estimate   | −0.9936 | 0.9626 |
+| Std. Error | 0.0112  | 0.0290 |
 
 **Last three observations (fitted values and residuals):**
 
 | Time | Price ($y_t$) | Fitted ($\hat{y}_t$) | Residual ($\varepsilon_t$) |
 |:---|---:|---:|---:|
-| Dec 26, 2025 (obs 188) | 6,979.25 | 6,977.60 | 1.65 |
-| Dec 29, 2025 (obs 189) | 6,955.00 | 6,984.08 | −29.08 |
-| Dec 30, 2025 (obs 190) | 6,944.25 | 6,951.04 | −6.79 |
+| Dec 8, 2025 (obs 175) | 6,855.75 | 6,879.00 | −23.25 |
+| Dec 9, 2025 (obs 176) | 6,848.25 | 6,855.72 | −7.47 |
+| Dec 10, 2025 (obs 177) | 6,891.75 | 6,848.51 | 43.24 |
 
-**Prove that the S&P 500 forecast for December 31, 2025 (obs 191) and January 2, 2026 (obs 192) are 6,948.39 and 6,944.27 respectively.**
+**Prove that the S&P 500 forecasts for December 11, 2025 (obs 178) and December 12, 2025 (obs 179) are 6,890.15 and 6,891.74 respectively.**
 :::
 
 ::: {.callout-tip icon="false" collapse="true"}
@@ -1444,50 +1444,50 @@ $$
 y_t = (1+\hat\phi_1)\,y_{t-1} - \hat\phi_1\,y_{t-2} + \varepsilon_t + \hat\theta_1\,\varepsilon_{t-1} \tag{30}
 $$
 
-With $\hat\phi_1 = -0.9949$ and $\hat\theta_1 = 0.9659$:
+With $\hat\phi_1 = -0.9936$ and $\hat\theta_1 = 0.9626$:
 
 $$
-y_t = 0.0051\,y_{t-1} + 0.9949\,y_{t-2} + \varepsilon_t + 0.9659\,\varepsilon_{t-1}
+y_t = 0.0064\,y_{t-1} + 0.9936\,y_{t-2} + \varepsilon_t + 0.9626\,\varepsilon_{t-1}
 $$
 
-**Step 2 — One-step-ahead forecast:** $\hat{y}_{191|190}$ (December 31, 2025)
+**Step 2 — One-step-ahead forecast:** $\hat{y}_{178|177}$ (December 11, 2025)
 
-Substitute $t = T+1 = 191$. Set $\varepsilon_{T+1} = 0$ (future error unknown); replace the past error with its residual ($\varepsilon_T = -6.79$):
-
-$$
-\hat{y}_{191} = 0.0051\,y_{190} + 0.9949\,y_{189} + \hat\theta_1\,\varepsilon_{190}
-$$
+Substitute $t = T+1 = 178$. Set $\varepsilon_{T+1} = 0$ (future error unknown); replace the past error with its residual ($\varepsilon_T = 43.24$):
 
 $$
-= 0.0051 \times 6944.25 \;+\; 0.9949 \times 6955.00 \;+\; 0.9659\times(-6.79)
+\hat{y}_{178} = 0.0064\,y_{177} + 0.9936\,y_{176} + \hat\theta_1\,\varepsilon_{177}
 $$
 
 $$
-= 35.42 \;+\; 6{,}919.53 \;-\; 6.56
+= 0.0064 \times 6891.75 \;+\; 0.9936 \times 6848.25 \;+\; 0.9626\times 43.24
 $$
 
 $$
-\boxed{\hat{y}_{191} = 6{,}948.39}
-$$
-
-**Step 3 — Two-step-ahead forecast:** $\hat{y}_{192|190}$ (January 2, 2026)
-
-Substitute $t = T+2 = 192$. Set $\varepsilon_{T+2} = \varepsilon_{T+1} = 0$; replace $y_{T+1}$ with $\hat{y}_{191} = 6{,}948.39$:
-
-$$
-\hat{y}_{192} = 0.0051\,\hat{y}_{191} + 0.9949\,y_{190}
+= 44.11 \;+\; 6{,}804.42 \;+\; 41.62
 $$
 
 $$
-= 0.0051 \times 6948.39 \;+\; 0.9949 \times 6944.25
+\boxed{\hat{y}_{178} = 6{,}890.15}
+$$
+
+**Step 3 — Two-step-ahead forecast:** $\hat{y}_{179|177}$ (December 12, 2025)
+
+Substitute $t = T+2 = 179$. Set $\varepsilon_{T+2} = \varepsilon_{T+1} = 0$; replace $y_{T+1}$ with $\hat{y}_{178} = 6{,}890.15$:
+
+$$
+\hat{y}_{179} = 0.0064\,\hat{y}_{178} + 0.9936\,y_{177}
 $$
 
 $$
-= 35.44 \;+\; 6{,}908.83
+= 0.0064 \times 6890.15 \;+\; 0.9936 \times 6891.75
 $$
 
 $$
-\boxed{\hat{y}_{192} = 6{,}944.27}
+= 44.10 \;+\; 6{,}847.64
+$$
+
+$$
+\boxed{\hat{y}_{179} = 6{,}891.74}
 $$
 :::
 
