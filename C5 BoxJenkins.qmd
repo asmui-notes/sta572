@@ -1913,11 +1913,10 @@ Use the best model (refitted to the full IPI series) to generate a 12-step-ahead
 #| fig-cap: "SARIMA forecast for IPI Manufacturing. The best model (selected by AIC/BIC) is refitted to the complete IPI series and used to forecast 12 months ahead. Shaded bands show 80% and 95% prediction intervals."
 #| fig-height: 5
 
-# Identify best model (lowest AIC among those with white noise residuals)
-best_sarima <- sest_tbl |> model(ARIMA(value ~ pdq(0,1,2) + PDQ(0,1,1)))
+# Chosen order (lowest AIC among those with white noise residuals), re-estimated on the full series
+best_sarima <- ipi_tbl |> model(ARIMA(value ~ pdq(0,1,2) + PDQ(0,1,1)))
 
 best_sarima |>
-  refit(ipi_tbl) |>
   forecast(h = 12) |>
   autoplot(ipi_tbl, level = c(80, 95)) +
   labs(title = "Malaysia IPI Manufacturing - 12-Month Ahead Forecast",
